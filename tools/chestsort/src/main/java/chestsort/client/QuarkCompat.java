@@ -31,11 +31,18 @@ final class QuarkCompat {
     }
 
     /** Make the search bar end left of the area [left, right) x [top, bottom) if it overlaps it. */
-    static void keepClear(int left, int top, int right, int bottom) {
+    /**
+     * Its 90-px background is a fixed texture drawn after the screen, so the caller also redraws its buttons on top.
+     * Returns true when the bar (with its 2-px frame and fixed 90-px background) overlaps the area.
+     */
+    static boolean keepClear(int left, int top, int right, int bottom) {
         GuiTextField sb = searchBar();
-        if (sb == null) return;
-        if (sb.x >= right || sb.x + sb.width <= left || sb.y >= bottom || sb.y + sb.height <= top) return;
+        if (sb == null) return false;
+        int bx = sb.x - 2, by = sb.y - 2;
+        if (bx >= right || bx + 90 <= left || by >= bottom || by + 12 <= top) return false;
         int w = left - 2 - sb.x;
-        if (w >= 20) sb.width = w;
+        if (w >= 20 && sb.width > w) sb.width = w;
+        return true;
     }
+
 }

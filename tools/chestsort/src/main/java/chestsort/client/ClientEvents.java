@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.resources.I18n;
@@ -19,6 +20,7 @@ import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.Container;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
@@ -102,8 +104,28 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void onDrawPre(GuiScreenEvent.DrawScreenEvent.Pre e) {
+        mouseX = e.getMouseX();
+        mouseY = e.getMouseY();
         clearQuark(e.getGui());
     }
+
+    /** Quark also draws its search bar right before every tooltip: put the chest buttons back on top again. */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void onTooltip(RenderTooltipEvent.Pre e) {
+        if (quarkOver) redrawOverQuark(Minecraft.getMinecraft().currentScreen, mouseX, mouseY, 0F);
+    }
+
+    private void redrawOverQuark(GuiScreen screen, int mx, int my, float partialTicks) {
+        Minecraft mc = Minecraft.getMinecraft();
+        for (SortButton b : buttons) {
+            if (b.gui != screen || b.isPlayer() || !b.visible) continue;
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            b.drawButton(mc, mx, my, partialTicks);
+        }
+    }
+
+    private boolean quarkOver;
+    private int mouseX, mouseY;
 
     private void clearQuark(GuiScreen screen) {
         int left = Integer.MAX_VALUE, top = Integer.MAX_VALUE, right = Integer.MIN_VALUE, bottom = Integer.MIN_VALUE;
@@ -116,14 +138,16 @@ public class ClientEvents {
             right = Math.max(right, b.x + b.width);
             bottom = Math.max(bottom, b.y + b.height);
         }
-        if (left < right) QuarkCompat.keepClear(left, top, right, bottom);
+        quarkOver = left < right && QuarkCompat.keepClear(left, top, right, bottom);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOW)
     public void onDraw(GuiScreenEvent.DrawScreenEvent.Post e) {
         if (buttons.isEmpty() || !(e.getGui() instanceof GuiContainer)) return;
         GuiContainer gui = (GuiContainer) e.getGui();
         int mx = e.getMouseX(), my = e.getMouseY();
+        // Quark draws its search bar after the screen; put the chest buttons back on top of it.
+        if (quarkOver) redrawOverQuark(gui, mx, my, e.getRenderPartialTicks());
         SortButton shown = null;
         for (SortButton b : buttons) {
             if (b.gui == gui && b.visible && b.isMouseOver()) shown = b;
