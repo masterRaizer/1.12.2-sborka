@@ -95,7 +95,11 @@ public final class SortServer {
                 changed = true;
             }
         }
-        if (changed) c.detectAndSendChanges();
+        if (changed) {
+            c.detectAndSendChanges();
+            // Some modded containers (Iron Chests) do not reach the open screen through detectAndSendChanges alone.
+            p.sendAllContents(c, c.getInventory());
+        }
         return changed;
     }
 }

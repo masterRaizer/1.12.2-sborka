@@ -18,6 +18,8 @@ public final class SortConfig {
     public static int minContainerSlots = 18;
     public static Set<String> extraSlotClasses = new HashSet<>();
     public static Set<String> blacklistContainers = new HashSet<>();
+    public static boolean autoModSlots = true;
+    public static Set<String> blockedSlotClasses = new HashSet<>();
 
     public static boolean containerButtons = true;
     public static boolean playerButtons = true;
@@ -37,6 +39,11 @@ public final class SortConfig {
                 "Server side: a container needs at least this many storage slots to get a sort button (keeps machines out).");
         extraSlotClasses = set(cfg.getStringList("extraSlotClasses", GENERAL, new String[0],
                 "Extra slot class names (full) treated as plain storage slots. By default only vanilla Slot, SlotItemHandler and SlotShulkerBox."));
+        autoModSlots = cfg.getBoolean("autoModSlots", GENERAL, true,
+                "Server and client: also sort modded containers (Iron Chests, backpacks...) whose slot classes only add an item filter. "
+                        + "Every placement is still checked with the slot's own filter, and sorting is cancelled on any doubt.");
+        blockedSlotClasses = set(cfg.getStringList("blockedSlotClasses", GENERAL, new String[0],
+                "Slot class names (full) that are never treated as storage slots, even with autoModSlots."));
         blacklistContainers = set(cfg.getStringList("blacklistContainers", GENERAL, new String[0],
                 "Container class names (full) that are never sorted."));
         containerButtons = cfg.getBoolean("containerButtons", CLIENT, true, "Client: show the sort buttons for chests and other containers.");
