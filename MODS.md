@@ -49,7 +49,7 @@
 | 41 | `FriendlyFire_1.12.2_1.5.8.jar` | [Friendly Fire](https://modrinth.com/mod/friendly-fire/version/GvJfiVwR) | `4515a22becf3612513c7d4d58f3db737467da6e5` |
 | 42 | `modernbackports-0.0.1.jar` | свой мод, приватный репозиторий masterRaizer/modernbackports (заменил Future Versions, этап 01b, Future MC, этап 11z, Unseen's Nether, Nether API и MoreBlocks, этап 11z-nb); волна 4 (03b, 02c-axolotl, 05b, 04b, 10c, 07c) — этап M 25.11.2026; волна 5 (10d, 05d, 05e, 08-everbright, 08-everdawn) — этап M 26.11.2026; волна 6 (08-undergarden, 08-bumblezone) — этап M 26.11.2026; волна 7 (08-otherside, 06) — этап M 26.11.2026; волна 8 (08-polish: декор и рецепты входов измерений, жемчуг в улей, броня из скалка только в сундуках древнего города, фантомы не прилетают — `06.cfg` insomniaSpawning=false; и perf из стресс-теста: `config/modernbackports/perf.cfg`, worldLeakFix и noWorldgenItems выключаются по отдельности) — этап M 26.11.2026; волна 9 (08-abyss «Бездна», измерение 1207; 08-outerend «Внешний Край», измерение 1206; 13-atm — металлы Allthemodium и звезда ATM, руды через `config/cofh/world/05_pack_atm_ores.json`; этап 12 — рыхлый снег, сырые руды, окрасы волков, правила игры, команды /forceload /spectate /attribute /item /damage /ride /random /tick /fillbiome, жители 1.14) — этап M 26.11.2026; волна 10 (13-atm-2: сплавы ATM в индукционной плавильне Thermal и плавильне Ender IO, рецепт верстака в коде, аура звезды ATM, `13-atm.cfg` unobtainiumChunkChance=3; 12-gaps-2: айсберги `12.cfg` icebergChance=0.10, волки в саваннах/пустошах/джунглях `12.cfg` extraSpawns=true, правило spawnChunkRadius по умолчанию 2, огонь вдали от игроков горит как раньше) — этап M 26.11.2026; волна 11 (зона «Припять» `/mb14`: биом `modernbackports:pripyat`, АЭС, радиация 1/2/3, мутанты, босс Химера; сюжет «Хроника пяти эпох» `/mb15`: дневник Mantle, обереги, свои достижения) — этап M 26.11.2026; волна 12 (#47: обереги и звёзды сюжета носятся в слотах Baubles, мягкая зависимость, `/mb15 wear`) — этап M 27.11.2026; волна 13 (#48, #49: доводка Изнанки — руины около 1 на 30 чанков, густой туман, Сердце глубин в сокровищнице цитадели) — этап M 27.11.2026; вместе с ним `resourcepacks/modernbackports-music.zip` (фоновая музыка 10d, SHA-1 `80c0356160bbd52d1850677bf1c1191679d10b2c`) | `8437deb7a4c1d7981683f7df4e2b0d4b3e87f066` |
 | 43 | `Gobber-1.12.2-1.1.202.jar` | CurseForge / архив (нет на Modrinth) | `6bb090ec3d306a00116a908944ec7bee68c652b9` |
-| 44 | `GokiStats-1.2.10.jar` | CurseForge / архив (нет на Modrinth) | `caa3d3fac833cf6d24f44c081783ba3b79a9cf48` |
+| 44 | `GokiStats-1.2.10-quiet.jar` | CurseForge / архив (нет на Modrinth); пропатчен: убран вывод NBT в лог (`tools/patch_goki.py`, 02.12.2026) | `9296be6c998b2537c7e68875d7e83bd185bdca75` |
 | 45 | `Hwyla-1.8.26-B41_1.12.2.jar` | [Hwyla](https://modrinth.com/mod/hwyla/version/pgcAdhbb) | `7280d5c0dab42436549bcefc63ff64a1049e5501` |
 | 46 | `ImmersiveEngineering-0.12-98.jar` | [Immersive Engineering](https://modrinth.com/mod/immersiveengineering/version/qklpKVVz) | `633070d9c447fdaf6a9ead59425017815c890c63` |
 | 47 | `IronApples1.12.2-V1.01.jar` | [Iron Apples](https://modrinth.com/mod/iron-apples-remade/version/dk2k6pH1) | `b6fbe41378b6be0dbaac8cc3fe0142b5db73f4a3` |
@@ -167,7 +167,7 @@
 | 159 | `upsizer_mc1.12.1_4.0.jar` | CurseForge / архив (нет на Modrinth) | `bf1293a43cf4ce9693a08277c5244a2d3f20e9cd` |
 | 160 | `useful_backpacks-1.12.2-1.5.4.85.jar` | CurseForge / архив (нет на Modrinth) | `28220332b1597ae5b262bd9ceaef0cf4ab2b4ab3` |
 | 161 | `vintagefix-0.7.0.jar` | [VintageFix](https://modrinth.com/mod/vintagefix/version/6MuNBnRe) | `a753529902a23e17da091f15b6dee6690f75b217` |
-| 162 | `tinkersbackports-0.1.0.jar` | свой мод: перенос Tinkers' Construct 1.7.10 и 3.x, код `F:\minecraft-mods\tinkersbackports` (22.11.2026) | `af636c6b6960e512b01bc44e3992cf8bef268a76` |
+| 162 | `tinkersbackports-0.1.1.jar` | свой мод: перенос Tinkers' Construct 1.7.10 и 3.x, код `F:\minecraft-mods\tinkersbackports` (22.11.2026; 0.1.1 от 02.12.2026: кожа Materialis получила статы связки и тетивы) | `74d18123d508799b356f1244dc5a5274d4cc2fcd` |
 | 163 | `TinkersComplement-1.12.2-0.4.3.jar` | CurseForge: Tinkers' Complement (file 2843439), поставлен 22.11.2026 вместе с tinkersbackports | `fa890e49c131e8ff93d8a4e6de0a5476083df6c3` |
 | 164 | `LegendaryTooltips-1.12.2-1.1.11.jar` | [Legendary Tooltips](https://modrinth.com/mod/legendary-tooltips/version/8rjxinu8), только клиент, поставлен 22.11.2026 (рамки подсказок как на MCSkill HiTech) | `f174a9ccf33df0bc1594713ef40dc8c0fce32205` |
 | 165 | `neverenoughanimations-1.0.6.jar` | NeverEnoughAnimations (CleanroomMC), jar из клиента MCSkill HiTech (нет на Modrinth), только клиент, 22.11.2026 | `d5851c65d8bd5877e5af5438616abc5f32c75655` |
@@ -181,44 +181,45 @@
 | 173 | `ModularMachinery-CE-2.1.4-j8.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`) | `90f7cd07e9a934a667d361b1bb0fe21d2e1d78ca` |
 | 174 | `NovaEngineering-Core-1.21.1-j8.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`) | `be0bce7d4957221bf031726ac99e66e045e8f162` |
 | 175 | `SauriaLib3-3.2.1-j8.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`) | `9392a830e98857406598e426e791f98066c5ba47` |
-| 176 | `htc_reactors-1.0.0-j8.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`) | `d2bdad8b31af5f316517a6c6cb85b57018d71a04` |
-| 177 | `ContentTweaker-1.12.2-4.10.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `421dcb21ddd62a5f4ae61e72bf2a65e8857835a2` |
-| 178 | `CraftTweaker2-1.12-4.1.20.693.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `f3c4dbcb4ca9d4d2e0905b644e9069b1ff5a9f68` |
-| 179 | `ExtendedAE-1.12-0.0.1.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `f837244c03a3279c98e4ed71ab1affe9b1fed59f` |
-| 180 | `JAOPCA-1.12.2-2.2.8.106.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `35a86878e5e482f7a90950a1d6e194987a02830c` |
-| 181 | `MTLib-3.0.7.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `7d2b9e97518dca1e9326fd347ba1eb93dec35999` |
-| 182 | `The last life of Darkness-1.0.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `d5168bc91200ea63c2b4aae2dba0c1cde5717932` |
-| 183 | `TheOneProbe-CE-1.12-1.3.2.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `737e9a5660ee5c53a952ea3917cdf4f29d856ea2` |
-| 184 | `WrapUp-1.12-1.1.3.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `29f89705011794531150e5e00a73d62cc0134888` |
-| 185 | `ae2fc-2.7.10-unofficial.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `f8fb510235d7112305898e60ae2d953fa9e1158e` |
-| 186 | `ae2stuff-1.12.2-0.9.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `496e74477ea7070f77eba1190d36c09bf35492f1` |
-| 187 | `base-1.12.2-3.14.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `4fbf3bae670f626028e29b57622b0ee98a8ad4db` |
-| 188 | `bdlib-1.14.4.1-mc1.12.2.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `6cb8cb1edc2897cf30f5071b04c29a2482d2b109` |
-| 189 | `binnie-mods-1.12.2-2.5.1.203.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `0d18b1080a7dd035d6e7da6a43bb5d69c3d4591b` |
-| 190 | `crafttweakerutils-0.7.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `8e766e3ae36bf0d3f8d28d0b2309c9a46ddc9a69` |
-| 191 | `discord-game-sdk4j-0.5.5.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `3cc8090a52b1794863d8b6dde6838dbaff47d347` |
-| 192 | `gendustry-1.6.5.8-mc1.12.2.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `fdb69e45f0e54c793b9e52bb49ecedc9dfce13a1` |
-| 193 | `ic2-tweaker-0.2.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `e04ec149b385ef3c03e9bcb9a43eb77f317900bd` |
-| 194 | `lazy-ae2-1.12.2-1.1.26.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `e991dd47ab4a481ce1f20a9b178578e24e54a8c9` |
-| 195 | `libnine-1.12.2-1.2.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `e2e3627d400b45a81156473572423c7c1cea0e3c` |
-| 196 | `modtweaker-4.0.19.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `315303bc32c40f9e7dbf366a0df3d0fe26f36db1` |
-| 197 | `nae2-voidstudio.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `a573d7cea85e427844674a83edcfe174bd7ad025` |
-| 198 | `requious-0.13.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `7e81ef33d2ae2a6aa2c16f6fc76b33f394dd9920` |
-| 199 | `zenutils-1.20.5.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `2213c1b001630d21c0eaf9770e5c859c016a076a` |
-| 200 | `FTBLib-5.4.7.2.jar` | CurseForge / архив (нет на Modrinth): библиотека для FTB Quests, поставлен 22.11.2026 | `7c20cd223bc2334edf153e074f35acdbcab3c976` |
-| 201 | `FTBQuests-1202.9.0.15.jar` | CurseForge / архив (нет на Modrinth): книга квестов, на ней линейка PackQuests (1207 квестов), 22.11.2026 | `03413411b820e0fb91f36013aa5954dde3bc85e9` |
-| 202 | `ItemFilters-1.0.4.2.jar` | CurseForge / архив (нет на Modrinth): нужен FTB Quests (фильтры предметов в задачах), 22.11.2026 | `6b6560aea35c6e0e8a550ea7044501412b0fb335` |
-| 203 | `packautotest-0.1.0.jar` | свой мод `F:\minecraft-mods\packautotest`: автотест клиента (срабатывает только при файле `packquests-autotest.json`, иначе ничего не делает), 22.11.2026 | `4c4fd79a9295930caa930764f2e70e2912dc4177` |
-| 204 | `packquests-0.3.1.jar` | свой мод `F:\minecraft-mods\packquests`: кнопка «Квесты» (пауза и инвентарь), квестовая линейка и 780 достижений (клавиша L), 23.11.2026 | `75939b295a347fafbd3e9b8ac24085c9bdd7ad79` |
-| 205 | `shatteredcitadels-1.11.2.jar` | Shattered Citadels (другой агент): https://github.com/masterRaizer/Mods-Forge-1.12.2-, ветка `claude/brave-franklin-ttdlk9`, `dist/`; цитадели, храм в джунглях, храмы в мирах BoP, 23.11.2026 | `afa8f23a7c6429f8938c45c8d7e5a566bfaac62f` |
-| 206 | `Controlling-3.0.12.2.jar` | [Controlling](https://modrinth.com/mod/controlling) 3.0.12.2 (MIT), только клиент: экран «Управление» с поиском и конфликтами клавиш (этап 10c modernbackports), 25.11.2026; на сервере в `mods_client_only` | `64e791db7eaf3577223a708df0325f07762bd059` |
-| 207 | `Chisel-MC1.12.2-1.0.2.45.jar` | CurseForge: Chisel (project 235279, file 2915375), по решению владельца 26.11.2026: узоры блоков; долото Tinkers из tinkersbackports работает как его долото. Генерирует мрамор, известняк и базальт в новых чанках (каскада нет, проверено 26.11) | `d378cee9195841ea78bb9800f543d718ef2c60ef` |
-| 208 | `CTM-MC1.12.2-1.0.2.31.jar` | CurseForge: ConnectedTexturesMod (project 267602, file 2915363), нужен Chisel, 26.11.2026 | `892e0788531269bfa2f356e4e12825e19d4e5412` |
-| 209 | `VillageNames-1.12.2-5.0.jar` | [Village Names](https://modrinth.com/mod/village-names) 5.0: облик жителей 1.14, имена деревень, каменщик 1.14 (камнерез из modernbackports 12 даёт его), по решению владельца 26.11.2026; жители в деревнях не пропадают (проверено на сервере) | `cc0a1d7c93883f86541dcf157fd5ce2355fbb7e2` |
-| 210 | `lootclear-1.0.1.jar` | свой мод (исходник `tools/lootclear`, сборка в `F:\minecraft-mods\lootclear`), 27.11.2026: раз в 10 минут убирает валяющиеся предметы с предупреждениями в чате, не трогает предметы в воде, на конвейерах и движущиеся; конфиг `config/lootclear.cfg`, команда `/lootclear now|time` | `287aa976431a7ba54b9f2a9eca58ce82166556e0` |
-| 211 | `dynlight-0.1.0.jar` | свой мод, только клиент (исходник `tools/dynlight`, сборка в `F:\minecraft-mods\dynlight`), 27.11.2026: свет от светящихся предметов в руке, брошенных светящихся предметов и горящих мобов (только картинка, спавн мобов не меняет); конфиг `config/dynlight.cfg`, команда `/dynlight on|off|status`. На сервере лежит в `mods_client_only` | `fd1c523d116805faa94017b3434c23d542f1f9c7` |
-| 212 | `packfixes-0.2.0.jar` | свой мод, клиент и сервер (исходник `tools/packfixes`, сборка в `F:\minecraft-mods\packfixes`), 28.11.2026: текстура колец толстых стволов Dynamic Trees (с VintageFix низ ствола был фиолетово-чёрным) и обычная скорость деревянного/каменного/железного топора при рубке дерева целиком TreeChopper; конфиг `config/packfixes.cfg` | `cc66a0957b5461c036c35a3175a0d211732afd5a` |
-| 213 | `chestsort-1.0.0.jar` | свой мод, клиент и сервер (исходник `tools/chestsort`, сборка в `C:\Users\avito\dev\chestsort`), 28.11.2026: кнопки сортировки сундука и инвентаря с переключаемым критерием (название, мод, количество, категория), сортировка на сервере; 30.11: модовые сундуки (Iron Chests, рюкзаки) | `b4193658b39b339dc9cfdd5e278395ca4b47c890` |
+| 176 | `guidetinker-1.0.1.jar` | свой мод: книга-справочник по Tinkers (репо masterRaizer/Mods-Forge-1.12.2-, папка guidetinker), 02.12.2026 | `| `SHA` |25cbd3fbeb4593194204a5210b7cc5464f5ffe8` |
+| 177 | `htc_reactors-1.0.0-j8.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`) | `d2bdad8b31af5f316517a6c6cb85b57018d71a04` |
+| 178 | `ContentTweaker-1.12.2-4.10.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `421dcb21ddd62a5f4ae61e72bf2a65e8857835a2` |
+| 179 | `CraftTweaker2-1.12-4.1.20.693.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `f3c4dbcb4ca9d4d2e0905b644e9069b1ff5a9f68` |
+| 180 | `ExtendedAE-1.12-0.0.1.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `f837244c03a3279c98e4ed71ab1affe9b1fed59f` |
+| 181 | `JAOPCA-1.12.2-2.2.8.106.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `35a86878e5e482f7a90950a1d6e194987a02830c` |
+| 182 | `MTLib-3.0.7.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `7d2b9e97518dca1e9326fd347ba1eb93dec35999` |
+| 183 | `The last life of Darkness-1.0.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `d5168bc91200ea63c2b4aae2dba0c1cde5717932` |
+| 184 | `TheOneProbe-CE-1.12-1.3.2.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `737e9a5660ee5c53a952ea3917cdf4f29d856ea2` |
+| 185 | `WrapUp-1.12-1.1.3.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `29f89705011794531150e5e00a73d62cc0134888` |
+| 186 | `ae2fc-2.7.10-unofficial.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `f8fb510235d7112305898e60ae2d953fa9e1158e` |
+| 187 | `ae2stuff-1.12.2-0.9.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `496e74477ea7070f77eba1190d36c09bf35492f1` |
+| 188 | `base-1.12.2-3.14.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `4fbf3bae670f626028e29b57622b0ee98a8ad4db` |
+| 189 | `bdlib-1.14.4.1-mc1.12.2.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `6cb8cb1edc2897cf30f5071b04c29a2482d2b109` |
+| 190 | `binnie-mods-1.12.2-2.5.1.203.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `0d18b1080a7dd035d6e7da6a43bb5d69c3d4591b` |
+| 191 | `crafttweakerutils-0.7.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `8e766e3ae36bf0d3f8d28d0b2309c9a46ddc9a69` |
+| 192 | `discord-game-sdk4j-0.5.5.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `3cc8090a52b1794863d8b6dde6838dbaff47d347` |
+| 193 | `gendustry-1.6.5.8-mc1.12.2.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `fdb69e45f0e54c793b9e52bb49ecedc9dfce13a1` |
+| 194 | `ic2-tweaker-0.2.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `e04ec149b385ef3c03e9bcb9a43eb77f317900bd` |
+| 195 | `lazy-ae2-1.12.2-1.1.26.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `e991dd47ab4a481ce1f20a9b178578e24e54a8c9` |
+| 196 | `libnine-1.12.2-1.2.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `e2e3627d400b45a81156473572423c7c1cea0e3c` |
+| 197 | `modtweaker-4.0.19.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `315303bc32c40f9e7dbf366a0df3d0fe26f36db1` |
+| 198 | `nae2-voidstudio.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `a573d7cea85e427844674a83edcfe174bd7ad025` |
+| 199 | `requious-0.13.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `7e81ef33d2ae2a6aa2c16f6fc76b33f394dd9920` |
+| 200 | `zenutils-1.20.5.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `2213c1b001630d21c0eaf9770e5c859c016a076a` |
+| 201 | `FTBLib-5.4.7.2.jar` | CurseForge / архив (нет на Modrinth): библиотека для FTB Quests, поставлен 22.11.2026 | `7c20cd223bc2334edf153e074f35acdbcab3c976` |
+| 202 | `FTBQuests-1202.9.0.15.jar` | CurseForge / архив (нет на Modrinth): книга квестов, на ней линейка PackQuests (1207 квестов), 22.11.2026 | `03413411b820e0fb91f36013aa5954dde3bc85e9` |
+| 203 | `ItemFilters-1.0.4.2.jar` | CurseForge / архив (нет на Modrinth): нужен FTB Quests (фильтры предметов в задачах), 22.11.2026 | `6b6560aea35c6e0e8a550ea7044501412b0fb335` |
+| 204 | `packautotest-0.1.0.jar` | свой мод `F:\minecraft-mods\packautotest`: автотест клиента (срабатывает только при файле `packquests-autotest.json`, иначе ничего не делает), 22.11.2026 | `4c4fd79a9295930caa930764f2e70e2912dc4177` |
+| 205 | `packquests-0.3.1.jar` | свой мод `F:\minecraft-mods\packquests`: кнопка «Квесты» (пауза и инвентарь), квестовая линейка и 780 достижений (клавиша L), 23.11.2026 | `75939b295a347fafbd3e9b8ac24085c9bdd7ad79` |
+| 206 | `shatteredcitadels-1.11.2.jar` | Shattered Citadels (другой агент): https://github.com/masterRaizer/Mods-Forge-1.12.2-, ветка `claude/brave-franklin-ttdlk9`, `dist/`; цитадели, храм в джунглях, храмы в мирах BoP, 23.11.2026 | `afa8f23a7c6429f8938c45c8d7e5a566bfaac62f` |
+| 207 | `Controlling-3.0.12.2.jar` | [Controlling](https://modrinth.com/mod/controlling) 3.0.12.2 (MIT), только клиент: экран «Управление» с поиском и конфликтами клавиш (этап 10c modernbackports), 25.11.2026; на сервере в `mods_client_only` | `64e791db7eaf3577223a708df0325f07762bd059` |
+| 208 | `Chisel-MC1.12.2-1.0.2.45.jar` | CurseForge: Chisel (project 235279, file 2915375), по решению владельца 26.11.2026: узоры блоков; долото Tinkers из tinkersbackports работает как его долото. Генерирует мрамор, известняк и базальт в новых чанках (каскада нет, проверено 26.11) | `d378cee9195841ea78bb9800f543d718ef2c60ef` |
+| 209 | `CTM-MC1.12.2-1.0.2.31.jar` | CurseForge: ConnectedTexturesMod (project 267602, file 2915363), нужен Chisel, 26.11.2026 | `892e0788531269bfa2f356e4e12825e19d4e5412` |
+| 210 | `VillageNames-1.12.2-5.0.jar` | [Village Names](https://modrinth.com/mod/village-names) 5.0: облик жителей 1.14, имена деревень, каменщик 1.14 (камнерез из modernbackports 12 даёт его), по решению владельца 26.11.2026; жители в деревнях не пропадают (проверено на сервере) | `cc0a1d7c93883f86541dcf157fd5ce2355fbb7e2` |
+| 211 | `lootclear-1.0.1.jar` | свой мод (исходник `tools/lootclear`, сборка в `F:\minecraft-mods\lootclear`), 27.11.2026: раз в 10 минут убирает валяющиеся предметы с предупреждениями в чате, не трогает предметы в воде, на конвейерах и движущиеся; конфиг `config/lootclear.cfg`, команда `/lootclear now|time` | `287aa976431a7ba54b9f2a9eca58ce82166556e0` |
+| 212 | `dynlight-0.1.0.jar` | свой мод, только клиент (исходник `tools/dynlight`, сборка в `F:\minecraft-mods\dynlight`), 27.11.2026: свет от светящихся предметов в руке, брошенных светящихся предметов и горящих мобов (только картинка, спавн мобов не меняет); конфиг `config/dynlight.cfg`, команда `/dynlight on|off|status`. На сервере лежит в `mods_client_only` | `fd1c523d116805faa94017b3434c23d542f1f9c7` |
+| 213 | `packfixes-0.2.0.jar` | свой мод, клиент и сервер (исходник `tools/packfixes`, сборка в `F:\minecraft-mods\packfixes`), 28.11.2026: текстура колец толстых стволов Dynamic Trees (с VintageFix низ ствола был фиолетово-чёрным) и обычная скорость деревянного/каменного/железного топора при рубке дерева целиком TreeChopper; конфиг `config/packfixes.cfg` | `cc66a0957b5461c036c35a3175a0d211732afd5a` |
+| 214 | `chestsort-1.0.0.jar` | свой мод, клиент и сервер (исходник `tools/chestsort`, сборка в `C:\Users\avito\dev\chestsort`), 28.11.2026: кнопки сортировки сундука и инвентаря с переключаемым критерием (название, мод, количество, категория), сортировка на сервере; 30.11: модовые сундуки (Iron Chests, рюкзаки) | `b4193658b39b339dc9cfdd5e278395ca4b47c890` |
 
 ## Моды в подпапке `mods/1.12.2/`
 
