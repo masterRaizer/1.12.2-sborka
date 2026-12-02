@@ -52,7 +52,7 @@
 | 44 | `GokiStats-1.2.10-quiet.jar` | CurseForge / архив (нет на Modrinth); пропатчен: убран вывод NBT в лог (`tools/patch_goki.py`, 02.12.2026) | `9296be6c998b2537c7e68875d7e83bd185bdca75` |
 | 45 | `Hwyla-1.8.26-B41_1.12.2.jar` | [Hwyla](https://modrinth.com/mod/hwyla/version/pgcAdhbb) | `7280d5c0dab42436549bcefc63ff64a1049e5501` |
 | 46 | `ImmersiveEngineering-0.12-98.jar` | [Immersive Engineering](https://modrinth.com/mod/immersiveengineering/version/qklpKVVz) | `633070d9c447fdaf6a9ead59425017815c890c63` |
-| 47 | `IronApples1.12.2-V1.01.jar` | [Iron Apples](https://modrinth.com/mod/iron-apples-remade/version/dk2k6pH1) | `b6fbe41378b6be0dbaac8cc3fe0142b5db73f4a3` |
+| 47 | `IronApples1.12.2-V1.01.jar` | [Iron Apples](https://modrinth.com/mod/iron-apples-remade/version/dk2k6pH1); убраны мёртвые рецепты (`tools/strip_dead_recipes.py`, 02.12.2026; оригинал SHA-1 b6fbe41378b6) | `595a2d5bfeca84907c6c084167aa5f88131d3560` |
 | 48 | `IronJetpacks-1.12.2-1.1.0.jar` | [Iron Jetpacks](https://modrinth.com/mod/iron-jetpacks/version/jynCCqg7) | `0cd6350d3b42166ce941f78d8a8a58f687a1c1cd` |
 | 49 | `Jade_0.0.1.jar` | CurseForge / архив (нет на Modrinth) | `ed44cfada8a72e5f2e5b4a18b57e9a7ccf2b218d` |
 | 50 | `JustEnoughResources-1.12.2-0.9.2.60.jar` | CurseForge / архив (нет на Modrinth) | `3d4c9b8bb4ad948c7e26b7becd1c836f8cb34d07` |
@@ -78,7 +78,7 @@
 | 70 | `QuickHomes-1.2.2.jar` | CurseForge / архив (нет на Modrinth) | `07308986abb65a560a62c2df2bce7545acbc252e` |
 | 71 | `RFExpansion-3.4.31.jar` | CurseForge / архив (нет на Modrinth) | `84782608c9cc2e2a350a9807ea237b5fb01c8998` |
 | 72 | `RadEnchants-1.12.2-1.0.1a-BETA.jar` | CurseForge / архив (нет на Modrinth) | `fd6dfbd2a3d83a8f417df3ed784241215eed9358` |
-| 73 | `Raids-Backport-1.12.2-1.1.5b.jar` | CurseForge / архив (нет на Modrinth) | `9d7adf01455620c647c109b2f6886ff5054fbb94` |
+| 73 | `Raids-Backport-1.12.2-1.1.5b.jar` | CurseForge / архив (нет на Modrinth); убраны мёртвые рецепты (`tools/strip_dead_recipes.py`, 02.12.2026; оригинал SHA-1 9d7adf014556) | `e2b010ec4f7d2eb8533dc3f8b21a3f8be89d3889` |
 | 74 | `RandomTP-MC1.12.2-1.3.5.jar` | [RandomTP](https://modrinth.com/mod/randomtp/version/19ifPAsU) | `e9f7c9c26fa15f64e4951a7b693b54ea2706197b` |
 | 75 | `RedstoneFlux-1.12-2.1.0.6-universal.jar` | CurseForge / архив (нет на Modrinth) | `ed67a4ce69c8831b7536b2623a857fefc8257e62` |
 | 76 | `RenderLib-1.12.2-1.4.5.jar` | [RenderLib](https://modrinth.com/mod/renderlib/version/vB2R8SDX) | `da121ecfd63ea615de9a26276614bb0ab9306d95` |
@@ -134,7 +134,7 @@
 | 126 | `furniture-6.3.2-1.12.2.jar` | CurseForge / архив (нет на Modrinth) | `3214f030651e7585a076bd96ba3863e2fa1b6676` |
 | 127 | `globalxp-1.12.2-v1.4.10.jar` | [Global XP](https://modrinth.com/mod/global-xp/version/rENQ2BpG) | `d8f188bc98bdc369cb168a78c064398485a0834b` |
 | 128 | `gravitationsuite-3.1.1.jar` | CurseForge / архив (нет на Modrinth) | `1040529ce75fc685afe2e1fb407f516f02245c55` |
-| 129 | `hammerx_1.12_1.1.3.jar` | CurseForge / архив (нет на Modrinth) | `984444d6ef9f32932ffceabd588985bec4abf2f5` |
+| 129 | `hammerx_1.12_1.1.3.jar` | CurseForge / архив (нет на Modrinth); убраны мёртвые рецепты (`tools/strip_dead_recipes.py`, 02.12.2026; оригинал SHA-1 984444d6ef9f) | `c835ea4baa8b6e696d63657b079a4153d3e6d39f` |
 | 130 | `industrialcraft-2-2.8.221-ex112-hitech-j8.jar` | IC2 сервера McSkill HiTech 1.12.2 (очки-радар, IVSU/UVSU), 44 класса переведены на Java 8 (`tools/ic2_hitech/downgrade.py`) | `07830092d405f093bfe2cda84ead798f9ba0fe23` |
 | 131 | `infinitetrading_1.12.2-1.4.jar` | CurseForge / архив (нет на Modrinth) | `5e566afb129dfdeb26f56a9bcd3182254ac2ca9e` |
 | 132 | `inventorysorter_1.12.2_1.12.049.jar` | CurseForge / архив (нет на Modrinth) | `d05f559c487f900416adf62a075c771c356aec14` |
@@ -157,7 +157,7 @@
 | 149 | `sit_1.12.x_v1.1.1.jar` | CurseForge / архив (нет на Modrinth) | `707bb3951492fc065158b67aa402039f101782bf` |
 | 150 | `taiga-1.12.2-1.3.4-nocascade.jar` | CurseForge / архив (нет на Modrinth), **пропатчен** `tools/taiga_patch` (оригинал `0322c349f02c20a0e2f9d9434a66b74b14db4221`) | `b1c060af24c15ebea4794d865f6c4e2e7ad0eff` |
 | 151 | `teletoro_1.12.2_26.jar` | CurseForge / архив (нет на Modrinth) | `6115147de29fac3021acbb5654c6413ea1fcbcec` |
-| 152 | `tinkers_reforged-1.5.6.jar` | CurseForge / архив (нет на Modrinth) | `58daa35d278177f2842f39b56aec9cd0ff07b0ed` |
+| 152 | `tinkers_reforged-1.5.6.jar` | CurseForge / архив (нет на Modrinth); убраны мёртвые рецепты (`tools/strip_dead_recipes.py`, 02.12.2026; оригинал SHA-1 58daa35d2781) | `3dd21aacf4fbf6a582e70b0a6a053108a67c388a` |
 | 153 | `tinkersarsenal-0.7.0.jar` | CurseForge / архив (нет на Modrinth) | `f3915218188aea55fcabe788902f718f818dce10` |
 | 154 | `tinkersjei-1.2.jar` | CurseForge / архив (нет на Modrinth) | `0ee37cbd099fd3693f1f45673ba498ce7e3a3849` |
 | 155 | `tinkertoolleveling-1.12.2-1.1.0.jar` | CurseForge / архив (нет на Modrinth) | `69705dd5de7c9cd54f6fdb8198b959f93b7d1400` |
@@ -220,6 +220,7 @@
 | 212 | `dynlight-0.1.0.jar` | свой мод, только клиент (исходник `tools/dynlight`, сборка в `F:\minecraft-mods\dynlight`), 27.11.2026: свет от светящихся предметов в руке, брошенных светящихся предметов и горящих мобов (только картинка, спавн мобов не меняет); конфиг `config/dynlight.cfg`, команда `/dynlight on|off|status`. На сервере лежит в `mods_client_only` | `fd1c523d116805faa94017b3434c23d542f1f9c7` |
 | 213 | `packfixes-0.2.0.jar` | свой мод, клиент и сервер (исходник `tools/packfixes`, сборка в `F:\minecraft-mods\packfixes`), 28.11.2026: текстура колец толстых стволов Dynamic Trees (с VintageFix низ ствола был фиолетово-чёрным) и обычная скорость деревянного/каменного/железного топора при рубке дерева целиком TreeChopper; конфиг `config/packfixes.cfg` | `cc66a0957b5461c036c35a3175a0d211732afd5a` |
 | 214 | `chestsort-1.0.0.jar` | свой мод, клиент и сервер (исходник `tools/chestsort`, сборка в `C:\Users\avito\dev\chestsort`), 28.11.2026: кнопки сортировки сундука и инвентаря с переключаемым критерием (название, мод, количество, категория), сортировка на сервере; 30.11: модовые сундуки (Iron Chests, рюкзаки) | `b4193658b39b339dc9cfdd5e278395ca4b47c890` |
+| 215 | `guidetech-1.0.0.jar` | свой мод: книга-справочник по техническим модам (как guidetinker, нужен Mantle), клиент и сервер (репо masterRaizer/Mods-Forge-1.12.2-), 03.12.2026; проверен тредом книг на тестовом сервере и автотестом | `c4f584700aa2e27eac2ca30183f630bddcc0f5d3` |
 
 ## Моды в подпапке `mods/1.12.2/`
 
