@@ -221,6 +221,7 @@
 | 213 | `packfixes-0.2.0.jar` | свой мод, клиент и сервер (исходник `tools/packfixes`, сборка в `F:\minecraft-mods\packfixes`), 28.11.2026: текстура колец толстых стволов Dynamic Trees (с VintageFix низ ствола был фиолетово-чёрным) и обычная скорость деревянного/каменного/железного топора при рубке дерева целиком TreeChopper; конфиг `config/packfixes.cfg` | `cc66a0957b5461c036c35a3175a0d211732afd5a` |
 | 214 | `chestsort-1.0.0.jar` | свой мод, клиент и сервер (исходник `tools/chestsort`, сборка в `C:\Users\avito\dev\chestsort`), 28.11.2026: кнопки сортировки сундука и инвентаря с переключаемым критерием (название, мод, количество, категория), сортировка на сервере; 30.11: модовые сундуки (Iron Chests, рюкзаки) | `b4193658b39b339dc9cfdd5e278395ca4b47c890` |
 | 215 | `guidetech-1.0.0.jar` | свой мод: книга-справочник по техническим модам (как guidetinker, нужен Mantle), клиент и сервер (репо masterRaizer/Mods-Forge-1.12.2-), 03.12.2026; проверен тредом книг на тестовом сервере и автотестом | `c4f584700aa2e27eac2ca30183f630bddcc0f5d3` |
+| 216 | `AdditionalEnchantedMiner-1.12.2-12.5.7.jar` | [QuarryPlus](https://www.curseforge.com/minecraft/mc-mods/additional-enchanted-miner) (CurseForge, автор Kotori316): карьер, насос и другие машины, клиент и сервер; стоит на постоянном сервере с 02.12.2026 | `bfe474f9e836324fe965abac9eb80cb05269fc47` |
 
 ## Моды в подпапке `mods/1.12.2/`
 
