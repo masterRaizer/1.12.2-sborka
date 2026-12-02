@@ -688,7 +688,7 @@ esourcepacks` (мод подключает сам, в options.txt включат
   Решение: один владелец на ID (кто владеет в старых мирах), скрипт `tools/tmat_cfg.py <config dir>` (идемпотентен) правит TinkersArsenal/moartinkers/materialis и UniDict. Reforged не трогать (на занятый ID делает свой ref_<id>).
   tinkersbackports 0.1.1: коже Materialis добавлены статы связки/тетивы и trait «Дублёный». GokiStats-1.2.10-quiet (tools/patch_goki.py) убирает спам NBT в лог (149 МБ).
   Дубли: блоки JAOPCA для металлов TAIGA сводит UniDict (customUnifiedResources), предметы не удалены; рецепты блоков самоцветов BoP в recipeToIgnoreList. UniDict EnderIo=false. champions.cfg без aether_legacy.
-  Проверено на сервере: 107 исключений (как до книги), каскад 0, TPS 20, материалы и реестр совпадают с базой. В игре (автотест 1.12.2-test-tmat, скриншоты 2026-12-02_22.58.15): подсказки gold/leather (Materialis), invar (Moar), ref_aluminum (Reforged), блоки TAIGA/BoP. Стоит в 1.12.2-edit (бэкап _saves-backup-before-tmat-fix). Заметки `F:\minecraft-mods\_notes	inkers-material-crash.md`.
+  Проверено на сервере: 107 исключений (как до книги), каскад 0, TPS 20, материалы и реестр совпадают с базой. В игре (автотест 1.12.2-test-tmat, скриншоты 2026-12-02_22.58.15): подсказки gold/leather (Materialis), invar (Moar), ref_aluminum (Reforged), блоки TAIGA/BoP. Стоит в 1.12.2-edit (бэкап _saves-backup-before-tmat-fix). Заметки `F:\minecraft-mods\_notes\tinkers-material-crash.md`.
 
 ## Открытые задачи
 
