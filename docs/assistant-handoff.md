@@ -696,6 +696,8 @@ esourcepacks` (мод подключает сам, в options.txt включат
   Дубли: блоки JAOPCA для металлов TAIGA сводит UniDict (customUnifiedResources), предметы не удалены; рецепты блоков самоцветов BoP в recipeToIgnoreList. UniDict EnderIo=false. champions.cfg без aether_legacy.
   Проверено на сервере: 107 исключений (как до книги), каскад 0, TPS 20, материалы и реестр совпадают с базой. В игре (автотест 1.12.2-test-tmat, скриншоты 2026-12-02_22.58.15): подсказки gold/leather (Materialis), invar (Moar), ref_aluminum (Reforged), блоки TAIGA/BoP. Стоит в 1.12.2-edit (бэкап _saves-backup-before-tmat-fix). Заметки `F:\minecraft-mods\_notes\tinkers-material-crash.md`.
 
+- 03.12 Книги-гайды guidetech (свой мод, `Mods-Forge-1.12.2-` ветка `claude/guidetech`, worktree `F:\minecraft-mods\wt\guidetech\guidetech`, черновик PR #1): 11 книг на русском (энергия, IC2, Mekanism, Thermal, IE, AE2, Ender IO, Draconic, BuildCraft, Forestry, Flux) на движке Mantle, рецепты, схемы структур с анимацией сборки; пюпитр guidetinker 1.1.0. Jar `guidetech-1.0.0.jar` sha1 8833ac5015c0 (c6236a3, своё оглавление: русские названия в 2 строки) стоит в `1.12.2-edit/mods` и `_server-1.12.2/mods` (на сервере со сборкой 03.12 09:01: загрузка без ошибок, TPS 20; в игре автотест оглавления и пюпитра PASS), копия `_notes\guidetech-jar`; на постоянном сервере пока старый jar (поставить новый). Команды проверки `/gtbook <книга> [разворот]`, `/gtshots <книга|all>`, сценарии `packautotest/scenarios/guidetech-*.json`. Заметки `_notes\tech-guides.md`. Не сверено: числа IC2/Draconic, BC без JEI, руды Forestry выключены, рецепт контроллера Flux.
+
 ## Открытые задачи
 
 0. **Проверка в игре самим ассистентом (сделать первой).** Владелец хочет, чтобы ассистент сам всё проверял в клиенте
