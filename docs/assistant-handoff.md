@@ -642,6 +642,15 @@ esourcepacks` (мод подключает сам, в options.txt включат
   старый → `mods_client_only\modernbackports-0.0.1-before-M-w13.jar`, `/mb08o` 15/15, `/mb15` 11/11, `/mb14` 12/12, TPS 20,
   108 исключений (база), `ruinTries=20` в cfg есть. В cfg 1.12.2-edit ключ появится при первом запуске игры.
   Ветки stage/06 и stage/08-otherside не удалены (ждут «да» владельца).
+- **Волна 14: эндермены в Искажённом лесу (PR #50, stage/fix-ender-forest) — слита и стоит (этап M, 03.12.2026).**
+  Jar SHA-1 `f6c932b8b5764711eb68e8cceee065a19e967c2a`, копия `C:\Users\avito\mc-backups\modernbackports-jars\modernbackports-0.0.1-M14-f6c932b8.jar`.
+  Вес эндерменов среди монстров Искажённого леса 100 (ключ `warpedForestEndermanWeight` в `config/modernbackports/11f.cfg`, секция worldgen;
+  в старые cfg 1.12.2-edit и общего сервера добавлен руками), команда `/mbspawns lists|sim|survey|count|find` (списки спавна, симуляция).
+  Сервер со всей сборкой (копия и общий, world_taiga): старт без новых ошибок, TPS 20, каскад 0, `/mbspawns lists`: warped_forest (id 126) MONSTER enderman 100 (4-4) из 171. Проверено на сервере, не в игре.
+  Установка: бэкап `_saves-backup-before-M-w14` (+ копия в `C:\Users\avito\mc-backups`), 1771 файл; 1.12.2-edit: старый 8437deb7 →
+  `removed_mods\7_replaced_by_update\modernbackports-0.0.1-before-M-w14.jar`; общий сервер: старый → `mods_client_only\modernbackports-0.0.1-before-M-w14.jar`.
+  Клиентских тестов не было (решение владельца — экономить лимит). В корне modernbackports лежит лишний mp3 (коммит 60b3dbc3 «Add files via upload»).
+  Ветка stage/fix-ender-forest и worktree wt\ender-forest не удалены (по брифу).
 
 - **Этап 14-pripyat: зона «Припять» готова, слита и стоит (волна 11, 26.11.2026).** Черновой PR
   https://github.com/masterRaizer/modernbackports/pull/45 (ветка `stage/14-pripyat`, клон `F:\minecraft-mods\wt\14-pripyat`),
