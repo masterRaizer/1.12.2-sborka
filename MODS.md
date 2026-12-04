@@ -1,6 +1,6 @@
 # Список модов
 
-Всего jar-файлов: **210** (и ещё 1 в подпапке `mods/1.12.2/`). Minecraft 1.12.2, Forge 14.23.5.2860.
+Всего jar-файлов: **216** (и ещё 1 в подпапке `mods/1.12.2/`). Minecraft 1.12.2, Forge 14.23.5.2860.
 
 Сами jar-файлы в репозиторий не выложены: многие моды запрещают перезалив. Качайте по ссылкам (Modrinth) или с CurseForge по названию. SHA-1 нужен, чтобы проверить, что версия та же.
 
@@ -210,7 +210,7 @@
 | 202 | `FTBQuests-1202.9.0.15.jar` | CurseForge / архив (нет на Modrinth): книга квестов, на ней линейка PackQuests (1207 квестов), 22.11.2026 | `03413411b820e0fb91f36013aa5954dde3bc85e9` |
 | 203 | `ItemFilters-1.0.4.2.jar` | CurseForge / архив (нет на Modrinth): нужен FTB Quests (фильтры предметов в задачах), 22.11.2026 | `6b6560aea35c6e0e8a550ea7044501412b0fb335` |
 | 204 | `packautotest-0.1.0.jar` | свой мод `F:\minecraft-mods\packautotest`: автотест клиента (срабатывает только при файле `packquests-autotest.json`, иначе ничего не делает), 22.11.2026 | `da5f78562d9` (04.12.2026: время кадров и стеки фризов, JFR-замер `tools/perf_run.py`) |
-| 205 | `packquests-0.3.1.jar` | свой мод `F:\minecraft-mods\packquests`: кнопка «Квесты» (пауза и инвентарь), квестовая линейка и 780 достижений (клавиша L), 23.11.2026 | `75939b295a347fafbd3e9b8ac24085c9bdd7ad79` |
+| 205 | `packquests-0.3.1.jar` | свой мод `F:\minecraft-mods\packquests`: кнопка «Квесты» (пауза и инвентарь), квестовая линейка и 780 достижений (клавиша L), 23.11.2026 | `6e6f442d3b5c8c0f6cfc28d97d6ec80a82ed380c` |
 | 206 | `shatteredcitadels-1.11.2.jar` | Shattered Citadels (другой агент): https://github.com/masterRaizer/Mods-Forge-1.12.2-, ветка `claude/brave-franklin-ttdlk9`, `dist/`; цитадели, храм в джунглях, храмы в мирах BoP, 23.11.2026 | `afa8f23a7c6429f8938c45c8d7e5a566bfaac62f` |
 | 207 | `Controlling-3.0.12.2.jar` | [Controlling](https://modrinth.com/mod/controlling) 3.0.12.2 (MIT), только клиент: экран «Управление» с поиском и конфликтами клавиш (этап 10c modernbackports), 25.11.2026; на сервере в `mods_client_only` | `64e791db7eaf3577223a708df0325f07762bd059` |
 | 208 | `Chisel-MC1.12.2-1.0.2.45.jar` | CurseForge: Chisel (project 235279, file 2915375), по решению владельца 26.11.2026: узоры блоков; долото Tinkers из tinkersbackports работает как его долото. Генерирует мрамор, известняк и базальт в новых чанках (каскада нет, проверено 26.11) | `d378cee9195841ea78bb9800f543d718ef2c60ef` |
