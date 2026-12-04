@@ -1,0 +1,11 @@
+{
+  "package": "packfixes.mixin",
+  "required": false,
+  "refmap": "mixins.packfixes.refmap.json",
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "IC2WorkbenchContainerMixin",
+    "IC2WorkbenchComboMixin"
+  ]
+}

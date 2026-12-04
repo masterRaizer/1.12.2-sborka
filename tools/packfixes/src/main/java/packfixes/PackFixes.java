@@ -12,7 +12,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.2.0",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.3.0",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
 public class PackFixes {
 
@@ -28,6 +28,12 @@ public class PackFixes {
                 "Client and server: wooden, stone and iron axes keep their normal chopping speed while "
                         + "TreeChopper fells the whole tree (TreeChopper divides the speed by half the log count). "
                         + "Must match on client and server.");
+        IC2WorkbenchFix.enabled = cfg.getBoolean("ic2WorkbenchNoClientRecipeSearch", "fixes", true,
+                "Client: the IC2 industrial workbench no longer searches all crafting recipes on the client for every "
+                        + "synced grid slot (10-14 full searches when the GUI opens = freeze). The client shows the result "
+                        + "the server sends, like the vanilla crafting table. Crafting itself is unchanged.");
+        IC2WorkbenchFix.timing = cfg.getBoolean("ic2WorkbenchTiming", "debug", false,
+                "Log every client recipe search of the IC2 industrial workbench (and its time when the fix is off).");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {
