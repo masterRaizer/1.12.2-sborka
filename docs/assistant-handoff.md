@@ -732,6 +732,12 @@ esourcepacks` (мод подключает сам, в options.txt включат
   Проверено в игре (скриншоты, автотест `ic2-workbench-freeze` на постоянном сервере, 2026-12-04_11.30.30 без фикса / 11.34.48 с фиксом).
   Стоит в 1.12.2-edit (бэкап `F:\minecraft-mods\_saves-backup-before-packfixes-0.3.0`, 0.2.0 в removed_mods/7_replaced_by_update).
   На постоянный сервер ставить не обязательно (фикс клиентский); у друга подвисание останется, пока ему не дать jar 0.3.0.
+- 04.12 Проверка плавности (тред «плавность сборки», заметки `F:\minecraft-mods\_notes\smoothness.md`). Инструмент: packautotest пишет время кадров на каждый шаг и стеки фризов (`hitches.txt`), `tools/perf_run.py` = сценарий `scenarios/perf-tour.json` (база, GUI машин, полёт, 11 измерений) + JFR клиента и сервера, `tools/jfr_hot.py` — разбор.
+  Итог: в среднем 228–235 FPS, p99 6–9 мс, но 1–2 раза за 15 минут **фриз ~5 с — полная сборка мусора Java** (JFR: SerialOld 4.6–4.8 с, куча 8 ГБ забита при живых 3.5 ГБ). Причина — флаги JVM инстанса (G1MixedGCLiveThresholdPercent=50, G1NewSizePercent=35/60, нет G1ReservePercent). Новые флаги проверены `java -version` и даны владельцу для Prism (instance.cfg мне править нельзя); эффект ещё не проверен в игре.
+  packfixes 0.4.0 (a8977f8d, в edit): corpseSkinAsync, radEnchantsNameCache (RadEnchants было ~10% клиентского потока, стало ~5%), spawnerSkipEmptyWorlds (сервер: World.countEntities 28–50% потока сервера — счёт мобов в мирах без игроков). loliasm `removeForgeSecurityManager=true` в edit (медленные File.exists через FMLSecurityManager).
+  На постоянном сервере стоит packfixes 0.2.0 — 0.4.0 туда и другу ставит тред сервера (через координатора); spawner-фикс проверяется по строке `spawnerSkipEmptyWorlds is active` и JFR.
+  **Авария:** тест водит настоящего персонажа владельца; в Энде (setdimension без платформы) он упал в пустоту и умер (пустота убивает и в творческом). Восстановлен .dat из копии, труп-дубль в Атуме удалён (/kill, без дропа). Теперь в сценариях на сервере `keepFlying`, `voidGuard`, `finally`, автотест прерывается при экране смерти. Перед тестом копировать playerdata владельца и сверять после.
+  Не исправлено: отставания сервера 2–4 с при первой загрузке измерений (прогон 1, причина не найдена), 56 falling_block / 28 falling_tree / 183 artifacts:mimic в загруженных чанках без игроков (решает владелец), хитчи 0.2–0.7 с при первом открытии GUI (ленивая загрузка моделей/анимаций loliasm/VintageFix).
 
 ## Открытые задачи
 

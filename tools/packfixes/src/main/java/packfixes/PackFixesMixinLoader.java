@@ -3,7 +3,7 @@ package packfixes;
 import net.minecraftforge.fml.common.Loader;
 import zone.rong.mixinbooter.ILateMixinLoader;
 
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 
 /** Late mixins (targets in other mods). Applied only when the target mod is installed. */
@@ -11,11 +11,15 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
 
     @Override
     public List<String> getMixinConfigs() {
-        return Collections.singletonList("mixins.packfixes.json");
+        return Arrays.asList("mixins.packfixes.json", "mixins.packfixes.corpse.json", "mixins.packfixes.radenchants.json",
+                "mixins.packfixes.vanilla.json");
     }
 
     @Override
     public boolean shouldMixinConfigQueue(String mixinConfig) {
+        if ("mixins.packfixes.corpse.json".equals(mixinConfig)) return Loader.isModLoaded("corpse");
+        if ("mixins.packfixes.radenchants.json".equals(mixinConfig)) return Loader.isModLoaded("radenchants");
+        if ("mixins.packfixes.vanilla.json".equals(mixinConfig)) return true;
         return Loader.isModLoaded("ic2");
     }
 }

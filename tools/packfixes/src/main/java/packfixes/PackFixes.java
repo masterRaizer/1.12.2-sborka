@@ -12,7 +12,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.3.0",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.4.0",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
 public class PackFixes {
 
@@ -34,6 +34,16 @@ public class PackFixes {
                         + "the server sends, like the vanilla crafting table. Crafting itself is unchanged.");
         IC2WorkbenchFix.timing = cfg.getBoolean("ic2WorkbenchTiming", "debug", false,
                 "Log every client recipe search of the IC2 industrial workbench (and its time when the fix is off).");
+        CorpseSkinFix.enabled = cfg.getBoolean("corpseSkinAsync", "fixes", true,
+                "Client: Corpse no longer asks the Mojang server for a dead player's skin on the render thread "
+                        + "(0.3-1 s freeze the first time each player's corpse is seen, longer on a slow network). "
+                        + "The corpse shows the default skin until the real one arrives.");
+        PerfFixes.radEnchantsNameCache = cfg.getBoolean("radEnchantsNameCache", "performance", true,
+                "Client and server: RadEnchants builds its enchantment name text with String.format every time it checks "
+                        + "an item, for every enchanted item of every mob on every tick. Build it once.");
+        PerfFixes.spawnerSkipEmptyWorlds = cfg.getBoolean("spawnerSkipEmptyWorlds", "performance", true,
+                "Server: in a world (dimension) with no players natural spawning spawns nothing, but vanilla still counts "
+                        + "all loaded entities for every mob type every tick. Skip that work (same result).");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {

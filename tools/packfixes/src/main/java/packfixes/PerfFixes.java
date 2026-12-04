@@ -1,0 +1,18 @@
+package packfixes;
+
+/** Flags of the performance fixes (config category "performance"). */
+public final class PerfFixes {
+    /** RadEnchants: build the enchantment name text once instead of String.format on every call. */
+    public static volatile boolean radEnchantsNameCache = true;
+    /** Server: no mob-spawn entity counting in worlds without players (same result, less work). */
+    public static volatile boolean spawnerSkipEmptyWorlds = true;
+
+    private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Logs once per fix that it is working (proof that the mixin applied). */
+    public static void working(String fix) {
+        if (LOGGED.add(fix)) PackFixes.LOG.info("{} is active", fix);
+    }
+
+    private PerfFixes() {}
+}
