@@ -182,7 +182,7 @@
 | 174 | `NovaEngineering-Core-1.21.1-j8.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`) | `be0bce7d4957221bf031726ac99e66e045e8f162` |
 | 175 | `SauriaLib3-3.2.1-j8.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`) | `9392a830e98857406598e426e791f98066c5ba47` |
 | 176 | `guidetinker-1.1.0.jar` | свой мод: книга-справочник по Tinkers с пюпитром, клиент и сервер (репо masterRaizer/Mods-Forge-1.12.2-, папка guidetinker), 02.12.2026 | `79324c9450aad98e05789d1b1f0c2295704dfb62` |
-| 177 | `htc_reactors-1.0.0-j8.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`) | `d2bdad8b31af5f316517a6c6cb85b57018d71a04` |
+| 177 | `htc_reactors-1.0.0-j8-srvfix.jar` | набор HiTech (клиент McSkill HiTech 1.12.2, переведён на Java 8: `tools/ic2_hitech`), **пропатчен**: блоки регистрируются и на выделенном сервере, код в `tools/htc_reactors_patch` (до патча `d2bdad8b31af5f316517a6c6cb85b57018d71a04`) | `7b9b1ed2b3d0890834c17c652314edbf71d64137` |
 | 178 | `ContentTweaker-1.12.2-4.10.0.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `421dcb21ddd62a5f4ae61e72bf2a65e8857835a2` |
 | 179 | `CraftTweaker2-1.12-4.1.20.693.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `f3c4dbcb4ca9d4d2e0905b644e9069b1ff5a9f68` |
 | 180 | `ExtendedAE-1.12-0.0.1.jar` | набор HiTech (клиент McSkill HiTech 1.12.2) | `f837244c03a3279c98e4ed71ab1affe9b1fed59f` |

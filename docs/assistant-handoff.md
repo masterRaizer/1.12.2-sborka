@@ -244,6 +244,15 @@
   сценарии `packautotest/scenarios/citadels-s5-build.json` и `-check.json`, снимки `F:\minecraft-mods\_citadels-screens-pass2`):
   3 идола из тайников → 3 пьедестала → сокровищница открылась; коробка Mekanism кирпич и решётку не берёт; фараон Atum и Барако
   вызываются, после смерти печати сундука снимаются. Бэкап saves `_saves-backup-before-sc191`. Следующая работа: мосты через реки.
+- **htc_reactors (HiTech reactors): блоки на выделенном сервере (26.11.2026).** Блоки, ItemBlock и TileEntity регистрировал
+  только `ClientProxy` (`RegistryBlocks`), пустой `ServerProxy` от `addproxy.py` — ничего, поэтому на сервере не было 9 стаков
+  блоков (9 квестов, 10 достижений). Патч `tools/htc_reactors_patch` (ASM): `ServerProxy.<init>` подписывает `RegistryBlocks`.
+  Jar `htc_reactors-1.0.0-j8-srvfix.jar` SHA-1 `7b9b1ed2…` стоит в 1.12.2-edit и на общем сервере; старый —
+  `removed_mods/7_replaced_by_update/htc_reactors-1.0.0-j8-before-srvfix.jar` и `mods_client_only` сервера. Бэкап saves
+  `_saves-backup-before-htcreactors-patch`, рабочая папка и логи `F:\minecraft-mods\_patch\htc_reactors`. Сервер (новый мир):
+  все 9 стаков в `packquests dump`, `packquests check` без `htc_reactors`, setblock/testforblock работают, TPS 20. Автотест
+  `packautotest/scenarios/htcreactors-blocks.json` в клоне `1.12.2-test-htcreactors` PASS. MixedMod проверен так же: реестр
+  сервера и клиента совпадает (11 предметов), патч не нужен.
 
 - **Tinkers' Backports** (свой мод, отдельный jar, 22.11.2026): перенос всего из Tinkers 1.7.10 и 3.x (3.12.1 для
   1.20.1, последняя). Код `F:\minecraft-mods\tinkersbackports` (локальный git, на GitHub ещё нет), сверка
