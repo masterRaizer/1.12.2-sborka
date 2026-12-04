@@ -44,6 +44,10 @@ public class PackFixes {
         PerfFixes.spawnerSkipEmptyWorlds = cfg.getBoolean("spawnerSkipEmptyWorlds", "performance", true,
                 "Server: in a world (dimension) with no players natural spawning spawns nothing, but vanilla still counts "
                         + "all loaded entities for every mob type every tick. Skip that work (same result).");
+        WorldLeakFix.enabled = cfg.getBoolean("clientWorldLeakFix", "performance", true,
+                "Client: MoBends (preview data) and ToroHealth (health bar) no longer keep the previous world in memory "
+                        + "after a dimension change. Without it every dimension change left a whole world in memory and "
+                        + "Java froze the game for ~5 s to clean it up.");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {
@@ -56,6 +60,7 @@ public class PackFixes {
                 LOG.error("Dynamic Trees thick ring fix failed to start", t);
             }
         }
+        if (event.getSide().isClient()) MinecraftForge.EVENT_BUS.register(new WorldLeakFix());
         if (axes && Loader.isModLoaded("treechopper")) {
             MinecraftForge.EVENT_BUS.register(new AxeSpeedFix());
             LOG.info("Vanilla axe speed fix enabled");
