@@ -678,6 +678,11 @@ esourcepacks` (мод подключает сам, в options.txt включат
   `removed_mods\7_replaced_by_update\modernbackports-0.0.1-before-M-w14.jar`; общий сервер: старый → `mods_client_only\modernbackports-0.0.1-before-M-w14.jar`.
   Клиентских тестов не было (решение владельца — экономить лимит). В корне modernbackports лежит лишний mp3 (коммит 60b3dbc3 «Add files via upload»).
   Ветка stage/fix-ender-forest и worktree wt\ender-forest не удалены (по брифу).
+- **Волна 15: этап 12-3 (PR #51) — подписи опций «Специальных возможностей», нет тоста музыки при выключенной музыке — слита и стоит (этап M, 04.12.2026).**
+  Jar SHA-1 `bf30fd2b696038048e6a0d8e32d8cee36394850e`, копия `C:\Users\avito\mc-backups\modernbackports-jars\modernbackports-0.0.1-M15-bf30fd2b.jar`.
+  verify.py: 910 блоков, 1236 предметов, 112 сущностей, только старый FAIL appearance.json. Сервер не гонялся (правка только клиентская), в игре не проверялось.
+  Установка (с разрешения владельца): бэкап `_saves-backup-before-M-w15` (+ копия в `C:\Users\avito\mc-backups`), 1772 файла; 1.12.2-edit: старый f6c932b8 →
+  `removed_mods\7_replaced_by_update\modernbackports-0.0.1-before-M-w15.jar`. На общий тестовый и постоянный сервер не ставилось.
 
 - **Этап 14-pripyat: зона «Припять» готова, слита и стоит (волна 11, 26.11.2026).** Черновой PR
   https://github.com/masterRaizer/modernbackports/pull/45 (ветка `stage/14-pripyat`, клон `F:\minecraft-mods\wt\14-pripyat`),
