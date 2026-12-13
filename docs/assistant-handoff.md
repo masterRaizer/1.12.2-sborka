@@ -760,9 +760,10 @@ esourcepacks` (мод подключает сам, в options.txt включат
 
 ## Открытые задачи
 
-0. ~~Проверка в игре самим ассистентом~~ **Сделано:** мод `packautotest` (`F:\minecraft-mods\packautotest`, в MODS.md)
-   выполняет сценарий из `packquests-autotest.json`, делает скриншоты и отчёт; запуск только
-   `python -I tools/run_autotest.py scenarios/<x>.json --main` (правило тестов выше). Сценарии в `packautotest/scenarios/`.
+0. ~~Проверка в игре самим ассистентом~~ — **сделано** (проверено 13.12.2026): клиентский автотест — отдельный мод
+   `F:\minecraft-mods\packautotest` (не внутри PackQuests), описание шагов в его `README.md`, ~180 сценариев в
+   `packautotest/scenarios/`. Запуск только `python -I tools/run_autotest.py scenarios/<x>.json --main` (см. «ПРАВИЛО ТЕСТОВ»).
+   Чего пока не умеет: ПКМ по сущности (торговля с жителем, Привратник и т. п.). Запасной путь — computer use.
 1. **Квесты (главная).** Большая линейка в стиле серверов McSkill HiTech: древо от старта до эндгейма по большим модам
    (IC2, Advanced Solar Panels, GraviSuite, Thermal, Mekanism, Ender IO, Immersive Engineering, AE2, Draconic, Tinkers,
    Forestry, BuildCraft и др.), отдельная кнопка.
