@@ -1,6 +1,6 @@
 # Передача дел: ассистент по сборке 1.12.2
 
-С 03.12.2026 тесты только на постоянном сервере и в `1.12.2-edit` (раздел «ПРАВИЛО ТЕСТОВ»). Состояние на 26.11.2026 (после волны 9: 08-abyss, 08-outerend, 13-atm и этап 12 стоят в сборке; дальше M10 — 13-atm-2, 12-gaps-2). Этот файл читает каждый новый тред проекта «ассистент по сборке 1.12.2».
+С 03.12.2026 тесты только на постоянном сервере и в `1.12.2-edit` (раздел «ПРАВИЛО ТЕСТОВ»). Последние записи от 04.12.2026: на постоянном сервере modernbackports M15 bf30fd2b, packfixes-0.4.0 2ee668b3, packquests-0.3.1 6e6f442d с книгой ftbgen69; в сборке 216 jar-файлов (MODS.md). Этот файл читает каждый новый тред проекта «ассистент по сборке 1.12.2».
 
 ## Роль ассистента
 
@@ -11,7 +11,7 @@
 - ставит готовые jar в Prism (с бэкапом `saves`);
 - чинит лаги и ошибки сборки (конфиги, патчи jar);
 - тестирует сторонний мод Shattered Citadels;
-- делает квестовую линию (мод PackQuests + DefaultQuests.json BetterQuesting).
+- делает квестовую линию (мод PackQuests генерирует книгу FTB Quests в `config/ftbquests/normal`).
 
 ## ПРАВИЛО ТЕСТОВ (с 03.12.2026, решение владельца)
 
@@ -82,7 +82,8 @@
 - Память клиента (замер 26.11): живая куча в мире ~3.7 ГБ, процесс ~9 ГБ (куча 6 ГБ + ~3 ГБ текстуры/OptiFine). Куча 4 ГБ — GC-трэш
   (загрузка 312 с), 5 ГБ — полные GC (174 с), 6 ГБ — 115 с. Клоны автотеста: `run_autotest.py` на каждом запуске ставит
   Max 6144, Min 1024, без AlwaysPreTouch (`--xmx` для опытов); новый клиент — при свободных > 9 ГБ. 1.12.2-edit (в Prism
-  «1.12.2 ТЕСТ (оптимизация)») с 26.11: Min 2048, Max 6144, без AlwaysPreTouch (поставил владелец).
+  «1.12.2 ТЕСТ (оптимизация)») с 26.11: Min 2048, Max 6144, без AlwaysPreTouch (поставил владелец); с 04.12 Min 4096, Max 10240
+  и новые флаги GC (раздел про плавность ниже). `instance/instance.cfg` в репозитории ещё со старыми 6144/6144.
 - Вместимость (32 ГБ, ~6 ГБ на систему): ~2 клиента + 2 сервера или 1 клиент + 4–5 серверов (раньше ~2 клиента + 1 сервер).
 - Перед заменой jar: игра закрыта (`tasklist | grep javaw`), бэкап `saves` в `F:\minecraft-mods\_saves-backup-before-<что>`.
 - Убранные jar: `removed_mods\<номер>_<причина>` (сейчас 1–13, `7_replaced_by_update` для старых версий, `12_futuremc_absorbed` — Future MC, `13_nb_moreblocks_absorbed` — Unseen's Nether, Nether API, MoreBlocks).
@@ -766,19 +767,18 @@ esourcepacks` (мод подключает сам, в options.txt включат
 1. **Квесты (главная).** Большая линейка в стиле серверов McSkill HiTech: древо от старта до эндгейма по большим модам
    (IC2, Advanced Solar Panels, GraviSuite, Thermal, Mekanism, Ender IO, Immersive Engineering, AE2, Draconic, Tinkers,
    Forestry, BuildCraft и др.), отдельная кнопка.
-   - Мод `F:\minecraft-mods\packquests` (git, шаблон как у modernbackports, сборка
-     `JAVA_HOME=%USERPROFILE%\.gradle\jdks\eclipse_adoptium-25-amd64-windows.2 ./gradlew build`):
-     кнопка «Квесты» слева от инвентаря (выживание и творческий) и в меню паузы, открывает BetterQuesting через
-     рефлексию; команда `/packquests dump` (в фоне, с таймаутами на предмет) пишет `packquests-dump/items.tsv`,
-     `entities.tsv`, `fluids.tsv`, `ores.tsv` в папку сервера. Дамп сделан 22.11 12:35 в `F:\minecraft-mods\_server-1.12.2\packquests-dump`:
-     34623 стака предметов, 280 сущностей, 236 жидкостей, 1324 имени словаря руд. Мод PackQuests лежит в mods
-     тестового сервера, в Prism ещё НЕ поставлен.
-   - BetterQuesting 3.5.312: квесты по умолчанию в `config/betterquesting/DefaultQuests.json` (формат как в
-     `config/betterquesting/citadels_questline.json`, ключи с типами `name:8`). Новый мир берёт их сам, в старом
-     `/bq_admin default load`. Линию Shattered Citadels (`citadels_questline.json`) включить отдельной главой со
-     сдвигом ID.
-   - План: генератор на Python (главы → квесты → зависимости → раскладка дерева), проверка каждого предмета
-     по `items.tsv`, тест загрузки на сервере, ручная проверка владельцем.
+   - Книга на **FTB Quests** (`FTBQuests-1202.9.0.15.jar`), не на BetterQuesting. Мод `F:\minecraft-mods\packquests`
+     (git, сборка `JAVA_HOME=%USERPROFILE%\.gradle\jdks\eclipse_adoptium-25-amd64-windows.2 ./gradlew build`):
+     кнопка «Квесты» слева от инвентаря и в меню паузы, достижения (клавиша L), команды `/packquests dump`
+     (предметы, сущности, жидкости, руды в `packquests-dump/*.tsv`) и `/packquests check` (проверка книги и достижений).
+   - Книга генерируется в `packquests/_generated/ftbgenNN` и копируется в `config/ftbquests/normal` (snbt руками не править).
+     Последняя на постоянном сервере: ftbgen69 с packquests-0.3.1 6e6f442d (04.12): 150 глав, 5940 квестов, check OK,
+     кроме 2 известных проблем Binnie (главы cf/d0, больше 99 квестов). Перед заменой книги: бэкап мира и
+     `config/ftbquests` на постоянном сервере, другу новый jar и строка в ПРОЧТИ.txt.
+   - Что осталось: главы Binnie cf/d0 (больше 99 квестов), ручная проверка владельцем. Не сверено, вошли ли в книгу
+     финальная глава под `modernbackports:atm_star` и невидимые достижения `modernbackports:story/<id>`
+     (`docs/stages/15-story-advancements.md` в modernbackports): проверить по `_generated` перед следующей книгой.
+   - BetterQuesting 3.5.312 ещё стоит в сборке (MODS.md № 17), но линейка PackQuests на нём не строится (старый план с `DefaultQuests.json` отменён).
 2. **Трубы ProjectRed** в мире рисуются плоскими столбами: владелец должен попробовать выключить в OptiFine
    «Быстрый рендер», потом «Регионы рендера», анизотропную фильтрацию, MIP-текстуры.
 3. **Каскадная генерация** (1137 чанков): MrTJPCore (руды ProjectRed) 84, Quark 33, Dynamic Trees 24.
