@@ -37,14 +37,25 @@ public final class NoCascade {
         return (outside(p) || loaded(w, p)) && w.func_175623_d(p);
     }
 
-    /** World.setBlockState(pos, state, flags) */
-    public static boolean setBlockState(World w, BlockPos p, IBlockState s, int flags) {
-        return loaded(w, p) && w.func_180501_a(p, s, flags);
+    /** True when a block next to p (sideways) is in a chunk that is not loaded: p is on the edge of the loaded area. */
+    private static boolean edge(World w, BlockPos p) {
+        return !loaded(w, p.func_177982_a(-1, 0, 0)) || !loaded(w, p.func_177982_a(1, 0, 0))
+                || !loaded(w, p.func_177982_a(0, 0, -1)) || !loaded(w, p.func_177982_a(0, 0, 1));
     }
 
-    /** World.setBlockToAir */
+    /**
+     * World.setBlockState(pos, state, flags). On the edge of the loaded area, neighbour and observer updates (flags 1
+     * and 16) would read the unloaded neighbour, so there the block is set with flags 2|16 (client update only).
+     */
+    public static boolean setBlockState(World w, BlockPos p, IBlockState s, int flags) {
+        if (!loaded(w, p)) return false;
+        if (edge(w, p)) flags = (flags & ~1) | 16;
+        return w.func_180501_a(p, s, flags);
+    }
+
+    /** World.setBlockToAir = setBlockState(pos, air, 3), with the same edge rule. */
     public static boolean setBlockToAir(World w, BlockPos p) {
-        return loaded(w, p) && w.func_175698_g(p);
+        return setBlockState(w, p, Blocks.field_150350_a.func_176223_P(), 3);
     }
 
     /** World.canSeeSky */
