@@ -17,3 +17,14 @@
   приходит с сервера, как у ванильного верстака. Сервер не меняется. `debug/ic2WorkbenchTiming` пишет в лог каждый поиск
   и его время. Для процессора миксинов IC2 jar подключён `compileOnly` из инстанса 1.12.2-edit (`gradle/scripts/dependencies.gradle`).
   Автотест: `packautotest/scenarios/ic2-workbench-freeze.json` (постоянный сервер, верстак в небе над игроком, всё убирает).
+- `backpackEverlastingFood` (клиент и сервер, с 0.5.0): «Улучшение кормления» и «Продвинутое улучшение кормления»
+  Retro Sophisticated Backpacks пускали в слот фильтра и в кормёжку только `ItemFood`, а бесконечная еда Artifacts
+  (`artifacts:everlasting_*`, 18 предметов) — обычный `Item`, поэтому в фильтр не вставлялась и не елась. Поздние миксины
+  (`mixins.packfixes.backpack.json`, `remap = false`, только если стоит `retro_sophisticated_backpacks`): `@Redirect` на
+  `instanceof ItemFood` в `isItemValid` слотов фильтра (обе обёртки и `FoodFilterSlotSH` интерфейса), в `checkFilter` и в
+  `BackpackDataFixer.fixFeedingUpgrade` (иначе после перезахода фильтр чистится); `getFoodSlot` сначала ищет бесконечную
+  еду, прошедшую фильтр, с тем же правилом, что мод применяет к обычной еде (FULL/HALF/ALWAYS, «есть при ранении»).
+  Еда не тратится: `onItemUseFinish` возвращает тот же стек. Какие предметы есть, решает фильтр игрока.
+  Для процессора миксинов RSB jar подключён `compileOnly` из инстанса 1.12.2-edit.
+  Проверка: `cloudcheck/PfCheck.java` (тестовый мод на SRG-именах для облачного тулчейна, 18 проверок: фильтр, кормёжка,
+  приоритет, сохранение, «при ранении», регресс и выключенная опция; прогон 19.12.2026: pass=18 fail=0).

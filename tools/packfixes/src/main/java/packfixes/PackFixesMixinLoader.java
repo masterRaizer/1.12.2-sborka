@@ -12,7 +12,7 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
     @Override
     public List<String> getMixinConfigs() {
         return Arrays.asList("mixins.packfixes.json", "mixins.packfixes.corpse.json", "mixins.packfixes.radenchants.json",
-                "mixins.packfixes.vanilla.json");
+                "mixins.packfixes.vanilla.json", "mixins.packfixes.backpack.json");
     }
 
     @Override
@@ -20,6 +20,7 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
         if ("mixins.packfixes.corpse.json".equals(mixinConfig)) return Loader.isModLoaded("corpse");
         if ("mixins.packfixes.radenchants.json".equals(mixinConfig)) return Loader.isModLoaded("radenchants");
         if ("mixins.packfixes.vanilla.json".equals(mixinConfig)) return true;
+        if ("mixins.packfixes.backpack.json".equals(mixinConfig)) return Loader.isModLoaded("retro_sophisticated_backpacks");
         return Loader.isModLoaded("ic2");
     }
 }

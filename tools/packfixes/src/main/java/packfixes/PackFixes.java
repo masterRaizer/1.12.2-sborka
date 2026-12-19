@@ -12,7 +12,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.4.0",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.5.0",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
 public class PackFixes {
 
@@ -48,6 +48,10 @@ public class PackFixes {
                 "Client: MoBends (preview data) and ToroHealth (health bar) no longer keep the previous world in memory "
                         + "after a dimension change. Without it every dimension change left a whole world in memory and "
                         + "Java froze the game for ~5 s to clean it up.");
+        BackpackFoodFix.enabled = cfg.getBoolean("backpackEverlastingFood", "fixes", true,
+                "Client and server: the feeding upgrades of Retro Sophisticated Backpacks accept Artifacts everlasting "
+                        + "food (everlasting porkchop, beef, fish, ...) in their filter slots, keep it there after a reload "
+                        + "and eat it before normal food. It is not used up. Should match on client and server.");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {
