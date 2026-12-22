@@ -12,7 +12,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.6.0",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.7.0",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
 public class PackFixes {
 
@@ -32,6 +32,17 @@ public class PackFixes {
                 "Client and server: Tinkers axes (hatchet, lumber axe, mattock) keep their normal chopping speed while "
                         + "TreeChopper fells the whole tree, the same speed as when sneaking. "
                         + "Must match on client and server.");
+        TreeLuck.dynamicTreesFellThemselves = cfg.getBoolean("dynamicTreesFellThemselves", "fixes", true,
+                "Client and server: TreeChopper leaves Dynamic Trees alone and they fall by their own rules. When "
+                        + "TreeChopper breaks their branches first (chopping without sneaking), the tree drops no logs. "
+                        + "Must match on client and server.");
+        TreeLuck.enabled = cfg.getBoolean("tinkersLuckMoreLogs", "tree_luck", true,
+                "Server: Luck (lapis) on Tinkers axes gives more logs from trees. Logs without living leaves nearby "
+                        + "(buildings, placed logs) give no extra.");
+        TreeLuck.percentPerLevel = cfg.getInt("percentPerLevel", "tree_luck", 25, 0, 1000,
+                "Extra logs per Luck level, in percent of the felled logs. Used for Dynamic Trees too.");
+        TreeLuck.maxLevel = cfg.getInt("maxLevel", "tree_luck", 20, 0, 1000,
+                "Luck levels above this give no more logs (protects the server from thousands of dropped items).");
         IC2WorkbenchFix.enabled = cfg.getBoolean("ic2WorkbenchNoClientRecipeSearch", "fixes", true,
                 "Client: the IC2 industrial workbench no longer searches all crafting recipes on the client for every "
                         + "synced grid slot (10-14 full searches when the GUI opens = freeze). The client shows the result "
@@ -69,6 +80,7 @@ public class PackFixes {
             }
         }
         if (event.getSide().isClient()) MinecraftForge.EVENT_BUS.register(new WorldLeakFix());
+        if (TreeLuck.enabled) MinecraftForge.EVENT_BUS.register(new TreeLuck());
         if (axes && Loader.isModLoaded("treechopper")) {
             MinecraftForge.EVENT_BUS.register(new AxeSpeedFix());
             LOG.info("Vanilla axe speed fix enabled");

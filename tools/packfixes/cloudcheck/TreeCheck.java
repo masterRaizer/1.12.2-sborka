@@ -107,9 +107,10 @@ public class TreeCheck {
         compare(tree, "hatchet iron", tool(TinkerHarvestTools.hatchet, "iron", 3), base, SLOW);
         compare(tree, "mattock cobalt", tool(TinkerHarvestTools.mattock, "cobalt", 3), base, SLOW);
         compare(tree, "lumberaxe cobalt", tool(TinkerHarvestTools.lumberAxe, "cobalt", 4), base, SLOW);
-        // unchanged: vanilla iron axe is handled by vanillaAxesFullSpeed, diamond axe stays with TreeChopper
+        // vanilla iron axe is handled by vanillaAxesFullSpeed; the diamond axe stays slowed by TreeChopper, except on
+        // Dynamic Trees, which TreeChopper leaves alone since 0.7.0
         compare(tree, "vanilla iron axe", new ItemStack(Items.field_151036_c), base, false);
-        compare(tree, "vanilla diamond axe (unchanged)", new ItemStack(Items.field_151056_x), base, true);
+        compare(tree, "vanilla diamond axe", new ItemStack(Items.field_151056_x), base, !tree.startsWith("dynamic"));
     }
 
     void fell(String tree, BlockPos base, boolean sneak, boolean expectWhole) {
@@ -145,7 +146,7 @@ public class TreeCheck {
 
             check("dynamic tree generated", dynamicTree(base), String.valueOf(world.func_180495_p(base)));
             run("dynamic tree", base);
-            fell("dynamic tree", base, false, true);
+            // felling of Dynamic Trees happens on a later tick: LuckCheck counts its logs
         } catch (Throwable t) {
             t.printStackTrace();
             fail++;
