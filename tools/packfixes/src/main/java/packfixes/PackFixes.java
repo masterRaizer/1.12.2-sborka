@@ -12,7 +12,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.5.0",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.6.0",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
 public class PackFixes {
 
@@ -27,6 +27,10 @@ public class PackFixes {
         boolean axes = cfg.getBoolean("vanillaAxesFullSpeed", "fixes", true,
                 "Client and server: wooden, stone and iron axes keep their normal chopping speed while "
                         + "TreeChopper fells the whole tree (TreeChopper divides the speed by half the log count). "
+                        + "Must match on client and server.");
+        TinkersAxeSpeedFix.enabled = cfg.getBoolean("tinkersAxesFullSpeed", "fixes", true,
+                "Client and server: Tinkers axes (hatchet, lumber axe, mattock) keep their normal chopping speed while "
+                        + "TreeChopper fells the whole tree, the same speed as when sneaking. "
                         + "Must match on client and server.");
         IC2WorkbenchFix.enabled = cfg.getBoolean("ic2WorkbenchNoClientRecipeSearch", "fixes", true,
                 "Client: the IC2 industrial workbench no longer searches all crafting recipes on the client for every "
