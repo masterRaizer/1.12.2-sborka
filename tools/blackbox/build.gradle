@@ -1,0 +1,42 @@
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.3'
+}
+version = '1.0.0'
+group = 'blackbox'
+base { archivesName.set('blackbox') }
+java { toolchain { languageVersion.set(JavaLanguageVersion.of(8)) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+minecraft {
+    mcVersion.set('1.12.2')
+    mcpMappingChannel.set('stable')
+    mcpMappingVersion.set('39')
+    username.set('Developer')
+}
+repositories {
+    maven { url = 'https://libraries.minecraft.net/'; metadataSources { mavenPom(); artifact() }; content { includeGroup 'lzma' } }
+    maven { url = 'https://nexus.gtnewhorizons.com/repository/public/' }
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+}
+// repo.spongepowered.org is not reachable from the build sandbox
+afterEvaluate { repositories.removeIf { it.hasProperty('url') && (it.url.toString().contains('spongepowered') || it.url.toString().contains('repo.maven.apache.org')) }
+    def gtnh = repositories.findAll { it.hasProperty('url') && it.url.toString().contains('nexus.gtnewhorizons') && !it.name.toLowerCase().contains('mcp') }
+    gtnh.each { repositories.remove(it) }
+    def r = repositories.maven { name = 'gtnhFirst'; url = 'https://nexus.gtnewhorizons.com/repository/public/' }
+    repositories.remove(r)
+    repositories.addFirst(r)
+}
+tasks.register('copyDeps', Copy) { from configurations.compileClasspath; into 'build/devlibs'; duplicatesStrategy = 'exclude' }
+dependencies { implementation rfg.deobf(files('libs/jei_1.12.2-4.15.0.287.jar')) }
+tasks.named('jar', Jar) { manifest.attributes('FMLCorePlugin': 'blackbox.core.BlackBoxPlugin', 'FMLCorePluginContainsFMLMod': 'true') }
+// test only, never inside the mod jar: triggers different kinds of crashes
+sourceSets { proverka { compileClasspath += main.compileClasspath + main.output } }
+tasks.register('proverkaJar', Jar) { destinationDirectory = file('build/pdev'); from sourceSets.proverka.output; archiveBaseName.set('bbproverka') }
+tasks.register('proverkaObf', com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar) { t ->
+    def r = tasks.named('reobfJar').get()
+    t.dependsOn 'proverkaJar', r.taskDependencies
+    t.inputJar.set(tasks.named('proverkaJar', Jar).flatMap { it.archiveFile })
+    ['mcVersion','srg','fieldCsv','methodCsv','exceptorCfg','recompMcJar'].each { p -> if (r.hasProperty(p)) t."$p".set(r."$p") }
+    t.referenceClasspath.from(r.referenceClasspath)
+    t.archiveBaseName.set('bbproverka'); t.destinationDirectory = file('build/pobf')
+}
