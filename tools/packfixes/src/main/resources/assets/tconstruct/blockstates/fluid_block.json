@@ -1,0 +1,211 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "forge:fluid"
+  },
+  "variants": {
+    "advancedalloy": [
+      {
+        "custom": {
+          "fluid": "advancedalloy"
+        }
+      }
+    ],
+    "amethyst": [
+      {
+        "custom": {
+          "fluid": "amethyst"
+        }
+      }
+    ],
+    "blutonium": [
+      {
+        "custom": {
+          "fluid": "blutonium"
+        }
+      }
+    ],
+    "chrome": [
+      {
+        "custom": {
+          "fluid": "chrome"
+        }
+      }
+    ],
+    "cyanite": [
+      {
+        "custom": {
+          "fluid": "cyanite"
+        }
+      }
+    ],
+    "dca_awakened_draconium": [
+      {
+        "custom": {
+          "fluid": "dca_awakened_draconium"
+        }
+      }
+    ],
+    "dca_draconium": [
+      {
+        "custom": {
+          "fluid": "dca_draconium"
+        }
+      }
+    ],
+    "ebonypsi": [
+      {
+        "custom": {
+          "fluid": "ebonypsi"
+        }
+      }
+    ],
+    "electrumflux": [
+      {
+        "custom": {
+          "fluid": "electrumflux"
+        }
+      }
+    ],
+    "elvenelementium": [
+      {
+        "custom": {
+          "fluid": "elvenelementium"
+        }
+      }
+    ],
+    "enderium": [
+      {
+        "custom": {
+          "fluid": "enderium"
+        }
+      }
+    ],
+    "invar": [
+      {
+        "custom": {
+          "fluid": "invar"
+        }
+      }
+    ],
+    "iridium": [
+      {
+        "custom": {
+          "fluid": "iridium"
+        }
+      }
+    ],
+    "ivorypsi": [
+      {
+        "custom": {
+          "fluid": "ivorypsi"
+        }
+      }
+    ],
+    "ludicrite": [
+      {
+        "custom": {
+          "fluid": "ludicrite"
+        }
+      }
+    ],
+    "lumium": [
+      {
+        "custom": {
+          "fluid": "lumium"
+        }
+      }
+    ],
+    "manasteel": [
+      {
+        "custom": {
+          "fluid": "manasteel"
+        }
+      }
+    ],
+    "mithril": [
+      {
+        "custom": {
+          "fluid": "mithril"
+        }
+      }
+    ],
+    "osmium": [
+      {
+        "custom": {
+          "fluid": "osmium"
+        }
+      }
+    ],
+    "platinum": [
+      {
+        "custom": {
+          "fluid": "platinum"
+        }
+      }
+    ],
+    "psi": [
+      {
+        "custom": {
+          "fluid": "psi"
+        }
+      }
+    ],
+    "refinedglowstone": [
+      {
+        "custom": {
+          "fluid": "refinedglowstone"
+        }
+      }
+    ],
+    "refinediron": [
+      {
+        "custom": {
+          "fluid": "refinediron"
+        }
+      }
+    ],
+    "refinedobsidian": [
+      {
+        "custom": {
+          "fluid": "refinedobsidian"
+        }
+      }
+    ],
+    "signalum": [
+      {
+        "custom": {
+          "fluid": "signalum"
+        }
+      }
+    ],
+    "terrasteel": [
+      {
+        "custom": {
+          "fluid": "terrasteel"
+        }
+      }
+    ],
+    "titanium": [
+      {
+        "custom": {
+          "fluid": "titanium"
+        }
+      }
+    ],
+    "tungsten": [
+      {
+        "custom": {
+          "fluid": "tungsten"
+        }
+      }
+    ],
+    "yellorium": [
+      {
+        "custom": {
+          "fluid": "yellorium"
+        }
+      }
+    ]
+  }
+}

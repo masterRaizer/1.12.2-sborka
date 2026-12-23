@@ -13,7 +13,10 @@ import org.apache.logging.log4j.Logger;
  * Works on client and server; either side may run without it.
  */
 @Mod(modid = "packfixes", name = "Pack Fixes", version = "0.7.0",
-        acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
+        acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
+        // block models and the assets folder repair these mods, so packfixes has to load after them
+        dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
+                + "after:extrabees;after:novaeng_core;after:enderio;after:enderiomachines;after:tconstruct;after:tinkersbackports")
 public class PackFixes {
 
     static final Logger LOG = LogManager.getLogger("packfixes");
@@ -67,6 +70,9 @@ public class PackFixes {
                 "Client and server: the feeding upgrades of Retro Sophisticated Backpacks accept Artifacts everlasting "
                         + "food (everlasting porkchop, beef, fish, ...) in their filter slots, keep it there after a reload "
                         + "and eat it before normal food. It is not used up. Should match on client and server.");
+        boolean reforgedBlocks = cfg.getBoolean("tinkersReforgedBlockModels", "fixes", true,
+                "Client: the kovar, lavium and qivium blocks of Tinkers' Reforged get their real textures. "
+                        + "Without it they are purple-black, because the mod's own blockstate files are broken.");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {
@@ -77,6 +83,14 @@ public class PackFixes {
                 LOG.info("Dynamic Trees thick ring fix enabled");
             } catch (Throwable t) {
                 LOG.error("Dynamic Trees thick ring fix failed to start", t);
+            }
+        }
+        if (reforgedBlocks && event.getSide().isClient() && Loader.isModLoaded("tinkers_reforged")) {
+            try {
+                // by name, so the server never loads client-only classes
+                MinecraftForge.EVENT_BUS.register(Class.forName("packfixes.ReforgedBlocksFix").newInstance());
+            } catch (Throwable t) {
+                LOG.error("Tinkers' Reforged block model fix failed to start", t);
             }
         }
         if (event.getSide().isClient()) MinecraftForge.EVENT_BUS.register(new WorldLeakFix());
