@@ -4,6 +4,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -12,7 +13,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.0",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.1",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -20,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 public class PackFixes {
 
     static final Logger LOG = LogManager.getLogger("packfixes");
+    private static boolean simpleHammersModels;
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -80,6 +82,9 @@ public class PackFixes {
         boolean reforgedBlocks = cfg.getBoolean("tinkersReforgedBlockModels", "fixes", true,
                 "Client: the kovar, lavium and qivium blocks of Tinkers' Reforged get their real textures. "
                         + "Without it they are purple-black, because the mod's own blockstate files are broken.");
+        simpleHammersModels = cfg.getBoolean("simpleHammersModels", "fixes", true,
+                "Client: gives the hammers of Simple Hammers their models again. The mod registers models and items in a "
+                        + "random order, so on some launches the hammers are purple-black.");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {
@@ -105,6 +110,18 @@ public class PackFixes {
         if (axes && Loader.isModLoaded("treechopper")) {
             MinecraftForge.EVENT_BUS.register(new AxeSpeedFix());
             LOG.info("Vanilla axe speed fix enabled");
+        }
+    }
+
+    @Mod.EventHandler
+    public void init(FMLInitializationEvent event) {
+        if (simpleHammersModels && event.getSide().isClient() && Loader.isModLoaded("simple_hammers")) {
+            try {
+                // by name, so the server never loads client-only classes
+                Class.forName("packfixes.SimpleHammersFix").getDeclaredMethod("apply").invoke(null);
+            } catch (Throwable t) {
+                LOG.error("Simple Hammers model fix failed to start", t);
+            }
         }
     }
 }
