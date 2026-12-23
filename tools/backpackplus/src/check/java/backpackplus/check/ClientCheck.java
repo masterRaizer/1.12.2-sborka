@@ -51,9 +51,14 @@ public class ClientCheck {
         ServerCheck.up(b, 0, ServerCheck.own("big_crafting_upgrade"));
         ServerCheck.up(b, 1, ServerCheck.own("supply_upgrade"));
         for (int i = 2; i < 25; i++) ServerCheck.up(b, i, ServerCheck.base(ups[i % ups.length]));
+        if (System.getenv("BPAUTO") != null) {
+            for (int i = 0; i < 60; i++) ServerCheck.put(b, i, i < 5 ? new ItemStack(Blocks.IRON_ORE, 64) : i < 8 ? new ItemStack(Items.COAL, 64) : i < 14 ? new ItemStack(Blocks.LOG, 64) : ItemStack.EMPTY);
+            ServerCheck.up(b, 2, ServerCheck.own("autocraft_upgrade"));
+        }
         p.inventory.setInventorySlotContents(0, bag);
         ItemStack small = ServerCheck.base("backpack_leather");
         ServerCheck.up(ServerCheck.wrap(small), 0, ServerCheck.base("crafting_upgrade"));
+        if (System.getenv("BPAUTO") != null) ServerCheck.up(ServerCheck.wrap(small), 0, ServerCheck.own("autocraft_upgrade"));
         p.inventory.setInventorySlotContents(1, small);
         p.inventory.setInventorySlotContents(2, ServerCheck.base("backpack_obsidian"));
         p.inventory.setInventorySlotContents(3, ServerCheck.own("backpack_draconic"));
@@ -81,6 +86,10 @@ public class ClientCheck {
         Driver() {
             at(100, () -> { this.mc.player.rotationPitch = 25; this.mc.player.rotationYaw = 0; });
             at(20, () -> shot("0-мир"));
+            if (System.getenv("BPAUTO") != null) {
+                this.auto();
+                return;
+            }
             open(0);
             at(5, () -> { shot("1-окно"); dump(); });
             at(2, () -> { wheel("backpack_scroll", 5, 12); });
@@ -140,6 +149,68 @@ public class ClientCheck {
             at(5, () -> shot("11-обсидиан"));
             at(2, () -> key("Escape"));
             at(20, () -> { log("готово"); this.mc.shutdown(); });
+        }
+
+        private void auto() {
+            int w = System.getenv("BPWAIT") == null ? 1 : Integer.parseInt(System.getenv("BPWAIT"));
+            open(0);
+            at(5, () -> tab(3));
+            at(60 * w, () -> { shot("a1-вкладка"); autoState(); });
+            at(2, () -> click("bp_auto_search", 1));
+            at(20, () -> type("hopper"));
+            at(60 * w, () -> { shot("a2-поиск"); });
+            at(2, () -> autoClick(9, 24, 1));
+            at(60 * w, () -> { shot("a3-воронка"); autoState(); });
+            at(2, () -> click("bp_auto_count", 1));
+            at(20, () -> xdo("key", "--delay", "30", "End", "BackSpace", "BackSpace"));
+            at(20, () -> type("12"));
+            at(60 * w, () -> { shot("a4-12"); autoState(); });
+            at(2, () -> autoClick(20, -9, 1));
+            at(60 * w, () -> { shot("a5-скрафтил"); autoState(); bagCount(Item.getItemFromBlock(Blocks.HOPPER)); bagCount(Item.getItemFromBlock(Blocks.IRON_ORE)); });
+            at(2, () -> autoClick(6, 8, 1));
+            at(20, () -> { click("bp_auto_search", 1); });
+            at(20, () -> xdo("key", "--repeat", "12", "--delay", "20", "BackSpace"));
+            at(40, () -> type(System.getenv("BPITEM") == null ? "beacon" : System.getenv("BPITEM")));
+            at(60 * w, () -> autoClick(9, 24, 1));
+            at(60 * w, () -> { shot("a6-маяк"); autoState(); });
+            at(2, () -> autoClick(-46, -9, 1));
+            at(60 * w, () -> { shot("a7-цель"); autoState(); });
+            at(2, () -> key("Escape"));
+            at(60 * w, () -> { shot("a8-на-экране"); log("цель на экране: " + (backpackplus.auto.AutoClient.goal != null)); });
+            at(20, () -> { log("перезаход"); this.mc.world.sendQuittingDisconnectingPacket(); this.mc.loadWorld(null); this.mc.displayGuiScreen(new net.minecraft.client.gui.GuiMainMenu()); });
+            at(-40, () -> this.mc.displayGuiScreen(new net.minecraft.client.multiplayer.GuiConnecting(new net.minecraft.client.gui.GuiMainMenu(), this.mc, "localhost", 25599)));
+            at(100, () -> log("вошёл снова"));
+            at(100 * w, () -> { shot("a9-после-входа"); log("цель на экране: " + (backpackplus.auto.AutoClient.goal != null)); });
+            open(0);
+            at(60 * w, () -> { shot("b1-окно-с-целью"); autoState(); });
+            at(2, () -> autoClick(-46, -9, 1));
+            at(60 * w, () -> { shot("b2-цель-убрана"); autoState(); });
+            at(2, () -> key("Escape"));
+            at(60 * w, () -> log("цель на экране: " + (backpackplus.auto.AutoClient.goal != null)));
+            open(1);
+            at(5, () -> tab(1));
+            at(60 * w, () -> { shot("b3-кожаный"); });
+            at(2, () -> key("Escape"));
+            at(20, () -> { log("готово"); this.mc.shutdown(); });
+        }
+
+        private void bagCount(Item item) {
+            BackpackWrapper b = panel().getBackpackWrapper$Retro_Sophisticated_Backpacks();
+            log("в рюкзаке " + item.getRegistryName() + ": " + ServerCheck.count(b, item));
+        }
+
+        private void autoState() {
+            backpackplus.auto.Net.Reply v = backpackplus.auto.AutoClient.view;
+            log("ответ: состояние " + v.state + " итог " + v.result + " предмет " + v.target + " x" + v.count + " рецепт " + v.recipe + "/" + v.recipes + " хватает " + v.enough + " цель " + v.goal + " добыть " + v.missing.size() + " шагов " + v.steps.size() + " топливо " + v.fuel.size());
+        }
+
+        /** Negative numbers count from the right and the bottom edge. */
+        private void autoClick(int x, int y, int button) throws Exception {
+            Area a = find("bp_auto").getArea();
+            int k = new ScaledResolution(this.mc).getScaleFactor();
+            log("клик в автокрафтере " + x + "," + y + " " + a);
+            xdo("mousemove", "" + (a.x + (x < 0 ? a.width + x : x)) * k, "" + (a.y + (y < 0 ? a.height + y : y)) * k);
+            pending(() -> xdo("click", "" + button));
         }
 
         private void open(int slot) {

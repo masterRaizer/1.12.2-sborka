@@ -1,5 +1,6 @@
 package backpackplus;
 
+import backpackplus.auto.AutoCraftUpgradeItem;
 import com.cleanroommc.retrosophisticatedbackpacks.backpack.BackpackTier;
 import com.cleanroommc.retrosophisticatedbackpacks.block.BackpackBlock;
 import com.cleanroommc.retrosophisticatedbackpacks.block.Blocks;
@@ -13,7 +14,7 @@ import net.minecraftforge.fml.common.ModContainer;
 /** New backpacks and upgrades. Constructors of the base mod put them into its own registration lists. */
 public final class Content {
     public static BackpackItem draconic, awakened, chaotic;
-    public static Item bigCrafting, supply;
+    public static Item bigCrafting, supply, autoCraft;
 
     private Content() {}
 
@@ -35,6 +36,7 @@ public final class Content {
         chaotic = backpack("backpack_chaotic", () -> Cfg.chaoticSlots);
         bigCrafting = new BigCraftingUpgradeItem("big_crafting_upgrade");
         supply = new SupplyUpgradeItem("supply_upgrade");
+        autoCraft = new AutoCraftUpgradeItem("autocraft_upgrade");
     }
 
     private static BackpackItem backpack(String name, IntSupplier slots) {

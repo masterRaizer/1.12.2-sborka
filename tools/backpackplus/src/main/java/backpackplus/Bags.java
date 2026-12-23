@@ -89,8 +89,13 @@ public final class Bags {
 
     /** Puts the stack in (memorized slots, then started stacks, then empty slots). Returns what did not fit. */
     public static ItemStack insert(BackpackWrapper bag, ItemStack stack) {
+        return bag.canInsert(stack) ? insertAnyway(bag, stack) : stack.copy();
+    }
+
+    /** The same without asking the filter upgrades. */
+    public static ItemStack insertAnyway(BackpackWrapper bag, ItemStack stack) {
         ItemStack rest = stack.copy();
-        if (rest.isEmpty() || !bag.canInsert(rest)) {
+        if (rest.isEmpty()) {
             return rest;
         }
         BackpackItemStackHandler handler = bag.getBackpackItemStackHandler();

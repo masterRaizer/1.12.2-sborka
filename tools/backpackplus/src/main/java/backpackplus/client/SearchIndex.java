@@ -26,29 +26,53 @@ public final class SearchIndex {
 
     /** All words must match; a word with @ in front is looked for in the mod id and mod name. */
     public static boolean matches(ItemStack stack, String query) {
-        String names = null;
-        String mod = null;
-        for (String word : normal(query).split("\\s+")) {
-            if (word.isEmpty() || word.equals("@")) {
-                continue;
-            }
-            if (word.charAt(0) == '@') {
-                if (mod == null) {
-                    mod = modOf(stack);
-                }
-                if (!mod.contains(word.substring(1))) {
-                    return false;
-                }
-            } else {
-                if (names == null) {
-                    names = namesOf(stack);
-                }
-                if (!names.contains(word)) {
-                    return false;
-                }
-            }
+        return new Names(stack).match(normal(query));
+    }
+
+    /** Texts of one stack, read on first need. */
+    static final class Names {
+        private final ItemStack stack;
+        private String names, mod;
+
+        Names(ItemStack stack) {
+            this.stack = stack;
         }
-        return true;
+
+        private String names() {
+            if (this.names == null) {
+                this.names = namesOf(this.stack);
+            }
+            return this.names;
+        }
+
+        boolean match(String normalQuery) {
+            for (String word : normalQuery.split("\\s+")) {
+                if (word.isEmpty() || word.equals("@")) {
+                    continue;
+                }
+                if (word.charAt(0) == '@') {
+                    if (this.mod == null) {
+                        this.mod = modOf(this.stack);
+                    }
+                    if (!this.mod.contains(word.substring(1))) {
+                        return false;
+                    }
+                } else if (!this.names().contains(word)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** Smaller = closer to the query: the same name, then names starting with it, then shorter ones. */
+        int rank(String normalQuery) {
+            int best = 1 << 20;
+            for (String name : this.names().split("\n")) {
+                int rank = name.equals(normalQuery) ? 0 : name.startsWith(normalQuery) ? 1000 : 2000;
+                best = Math.min(best, rank + Math.min(900, name.length()));
+            }
+            return best;
+        }
     }
 
     private static String modOf(ItemStack stack) {

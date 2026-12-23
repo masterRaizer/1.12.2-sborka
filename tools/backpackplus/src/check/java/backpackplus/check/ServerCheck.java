@@ -58,6 +58,15 @@ public class ServerCheck {
         this.p.connection = new NetHandlerPlayServer(this.server, nm, this.p);
         this.p.interactionManager.setGameType(net.minecraft.world.GameType.SURVIVAL);
         this.p.setPosition(0.5, 5, 0.5);
+        if (System.getProperty("bp.only") != null) {
+            step("автокрафтер", () -> backpackplus.auto.AutoCheck.run(this.p, this::ok));
+            step("итог", () -> {
+                System.out.println("BPCHECK pass=" + this.pass + " fail=" + this.fail);
+                this.server.initiateShutdown();
+            });
+            MinecraftForge.EVENT_BUS.register(this);
+            return;
+        }
         step("уровни и места", this::tiers);
         step("крафт уровней", this::crafting);
         step("288 слотов NBT", this::bigNbt);
@@ -81,6 +90,7 @@ public class ServerCheck {
         }
         step("снабжение", this::supply);
         step("Effortless", this::effortless);
+        step("автокрафтер", () -> backpackplus.auto.AutoCheck.run(this.p, this::ok));
         step("итог", () -> {
             System.out.println("BPCHECK pass=" + this.pass + " fail=" + this.fail);
             this.server.initiateShutdown();
@@ -109,7 +119,7 @@ public class ServerCheck {
         }
     }
 
-    private void ok(String name, Object got, Object want) {
+    void ok(String name, Object got, Object want) {
         boolean good = Objects.equals(String.valueOf(got), String.valueOf(want));
         if (good) this.pass++; else this.fail++;
         System.out.println("BPCHECK " + (good ? "ok   " : "FAIL ") + name + ": " + got + (good ? "" : " ожидалось " + want));
