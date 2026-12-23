@@ -82,6 +82,11 @@ public class LuckCheck {
         world = FMLCommonHandler.instance().getMinecraftServerInstance().func_71218_a(0);
         // Tinkers takes total world time 0 for "hands were switched" and moves the tool to the off hand
         world.func_72912_H().func_82572_b(1000);
+        // entities only tick with loaded chunks 32 blocks around them; without players nothing else loads those
+        BlockPos spawn = world.func_175694_M();
+        for (int x = -10; x <= 9; x++) for (int z = -10; z <= 9; z++) {
+            world.func_72964_e((spawn.func_177958_n() >> 4) + x, (spawn.func_177952_p() >> 4) + z);
+        }
         ToolCore hatchet = TinkerHarvestTools.hatchet, lumber = TinkerHarvestTools.lumberAxe;
         boolean off = Boolean.getBoolean("treecheck.off");
         int[] levels = {0, 1, 3, 5, 30}, logs = {12, 15, 21, 27, 72}, dyn = {6, 8, 11, 15, 40};
@@ -111,6 +116,13 @@ public class LuckCheck {
         BlockPos base = new BlockPos((spawn.func_177958_n() & ~15) - 88 + (count % 6) * 32,
                 4, (spawn.func_177952_p() & ~15) - 88 + (count / 6) * 32);
         count++;
+        // a flat world can have a village here: its houses and logs would change the count
+        for (BlockPos pos : BlockPos.func_177980_a(base.func_177982_a(-15, 0, -15), base.func_177982_a(15, 24, 15))) {
+            if (!world.func_175623_d(pos)) world.func_180501_a(pos, Blocks.field_150350_a.func_176223_P(), 2);
+        }
+        for (BlockPos pos : BlockPos.func_177980_a(base.func_177982_a(-15, -1, -15), base.func_177982_a(15, -1, 15))) {
+            world.func_180501_a(pos, Blocks.field_150349_c.func_176223_P(), 2);
+        }
         if (tree == Tree.DYNAMIC) {
             TreeRegistry.findSpecies("dynamictrees:oak").generate(world, base.func_177977_b(), world.func_180494_b(base),
                     new Random(5), 8, SafeChunkBounds.ANY);
