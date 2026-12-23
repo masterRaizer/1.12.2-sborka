@@ -1,0 +1,13 @@
+tile.chestplus.netherite.name=Незеритовый сундук
+tile.chestplus.draconium.name=Дракониевый сундук
+tile.chestplus.awakened.name=Пробуждённый сундук
+tile.chestplus.chaotic.name=Хаотический сундук
+chestplus.search=Поиск
+chestplus.size=Ячеек: %s, мест для улучшений: %s
+chestplus.packed=Внутри: %s предметов в %s ячейках
+chestplus.packed_upgrades=Улучшений: %s, вместимость ×%s
+chestplus.count=В ячейке: %s из %s
+chestplus.multiplier=Вместимость ячеек: ×%s
+chestplus.upgrade_place=Место для улучшения стаков от рюкзака
+chestplus.locked=Не вынуть: вещи не поместятся
+chestplus.already_placed=Содержимое этого сундука уже выставлено, поэтому он пустой.

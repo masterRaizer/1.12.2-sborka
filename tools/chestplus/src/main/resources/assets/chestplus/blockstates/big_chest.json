@@ -1,0 +1,35 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "ironchest:iron_chest",
+    "transform": "forge:default-block"
+  },
+  "variants": {
+    "tier": {
+      "netherite": {
+        "textures": {
+          "particle": "chestplus:blocks/netherite_break",
+          "texture": "chestplus:model/netherite_chest"
+        }
+      },
+      "draconium": {
+        "textures": {
+          "particle": "chestplus:blocks/draconium_break",
+          "texture": "chestplus:model/draconium_chest"
+        }
+      },
+      "awakened": {
+        "textures": {
+          "particle": "chestplus:blocks/awakened_break",
+          "texture": "chestplus:model/awakened_chest"
+        }
+      },
+      "chaotic": {
+        "textures": {
+          "particle": "chestplus:blocks/chaotic_break",
+          "texture": "chestplus:model/chaotic_chest"
+        }
+      }
+    }
+  }
+}

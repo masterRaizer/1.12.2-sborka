@@ -1,0 +1,13 @@
+tile.chestplus.netherite.name=Netherite Chest
+tile.chestplus.draconium.name=Draconium Chest
+tile.chestplus.awakened.name=Awakened Chest
+tile.chestplus.chaotic.name=Chaotic Chest
+chestplus.search=Search
+chestplus.size=Cells: %s, upgrade places: %s
+chestplus.packed=Inside: %s items in %s cells
+chestplus.packed_upgrades=Upgrades: %s, capacity ×%s
+chestplus.count=In this cell: %s of %s
+chestplus.multiplier=Cell capacity: ×%s
+chestplus.upgrade_place=Place for a backpack stack upgrade
+chestplus.locked=Locked: the items would not fit
+chestplus.already_placed=The contents of this chest were already placed, so it is empty.
