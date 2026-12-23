@@ -48,7 +48,7 @@ final class Watcher extends Thread {
     private int looksTick, skipped;
     private final Deque<long[]> freezes = new ArrayDeque<>();
     private final SimpleDateFormat clock = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.ROOT);
-    private long lastWritten, lastReport = System.nanoTime(), lastSnapshot, processCpu;
+    private long lastLook = System.nanoTime() - REPORT, lastWritten, lastReport = System.nanoTime(), lastSnapshot, processCpu;
     private Map<Long, Long> threadCpu = new HashMap<>();
     private int reported;
 
@@ -163,6 +163,9 @@ final class Watcher extends Thread {
     private void look(long now) {
         long began = tickBegan;
         if (began == 0 || now - began < LOOK_AFTER_MS * MS) return;
+        // Every look stops all of Java for a moment, and on some computers such a stop is what freezes it for seconds.
+        if (now - lastLook < LagLog.lookEverySec * 1000L * MS) return;
+        lastLook = now;
         int n = tickNumber;
         StackTraceElement[] stack = server.getStackTrace();
         if (stack.length == 0 || n != tickNumber || tickBegan == 0) return;
@@ -258,7 +261,7 @@ final class Watcher extends Thread {
         List<Map.Entry<String, Integer>> top = new ArrayList<>(count.entrySet());
         top.sort((a, b) -> b.getValue() - a.getValue());
         for (Map.Entry<String, Integer> e : top) e.setValue(Math.round(e.getValue() * 100f / seen.size()));
-        String main = top.isEmpty() ? "не успел увидеть" : main(top);
+        String main = top.isEmpty() ? "не смотрел" : main(top);
         String shown = top.isEmpty() ? null : Causes.group(main);
         StackTraceElement[] code = null;
         for (Map.Entry<String, Integer> e : top) {

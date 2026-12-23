@@ -25,14 +25,14 @@ import org.apache.logging.log4j.Logger;
  * Server only: writes the reason of every TPS drop to logs/laglog. In a normal tick it only notes the time; the stack of
  * the server thread is looked at only while a tick is already too long. No chat, no commands of the players are written.
  */
-@Mod(modid = LagLog.ID, name = "Lag Log", version = "1.0.0", serverSideOnly = true,
+@Mod(modid = LagLog.ID, name = "Lag Log", version = "1.0.1", serverSideOnly = true,
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
 public class LagLog {
 
     public static final String ID = "laglog";
     static final Logger LOG = LogManager.getLogger(ID);
 
-    static int slowTickMs, freezeMs, sampleMs, fileMb, files;
+    static int slowTickMs, freezeMs, sampleMs, lookEverySec, fileMb, files;
     static boolean toClients;
     private Watcher watcher;
 
@@ -43,7 +43,9 @@ public class LagLog {
         freezeMs = cfg.getInt("freezeMs", "general", 700, 200, 60000,
                 "Write moments when the whole Java process stood still for longer than this, in milliseconds.");
         sampleMs = cfg.getInt("sampleMs", "general", 20, 10, 1000,
-                "How often to look at the server thread while a tick is too long, in milliseconds.");
+                "How often the watcher wakes up, in milliseconds.");
+        lookEverySec = cfg.getInt("lookEverySec", "general", 10, 1, 3600,
+                "Look at the server thread at most once in this many seconds. Every look stops all of Java for a moment.");
         fileMb = cfg.getInt("fileMb", "general", 5, 1, 100, "Largest size of one log file, in megabytes.");
         files = cfg.getInt("files", "general", 6, 1, 100, "How many log files to keep.");
         toClients = cfg.getBoolean("sendToClients", "general", true,
