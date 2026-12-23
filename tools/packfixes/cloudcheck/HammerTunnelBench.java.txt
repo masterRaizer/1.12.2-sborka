@@ -1,0 +1,40 @@
+import net.minecraft.server.MinecraftServer;import net.minecraft.world.*;import net.minecraft.item.*;import net.minecraft.nbt.*;import net.minecraft.util.*;
+import net.minecraft.entity.player.*;import net.minecraft.entity.*;import net.minecraft.server.management.*;import net.minecraft.advancements.*;import net.minecraft.block.state.IBlockState;
+import net.minecraft.inventory.*;import net.minecraft.init.*;import net.minecraft.util.math.*;import net.minecraft.network.*;import net.minecraft.network.play.client.*;
+import java.io.*;import java.util.*;
+public class T implements Runnable{
+ static int TICKS=Integer.getInteger("ag.ticks",200),sent;static Map<Integer,Integer> by=new TreeMap<Integer,Integer>();
+ public void run(){final MinecraftServer s=net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance();
+  s.func_152344_a(new Runnable(){public void run(){PrintWriter o=null;try{o=new PrintWriter(new FileWriter("/work/ag/out.txt"));go(s,o);}catch(Throwable t){t.printStackTrace(o);o.println("END");o.close();}}});}
+ static CPacketPlayerDigging dig(BlockPos b)throws Exception{CPacketPlayerDigging c=new CPacketPlayerDigging();for(java.lang.reflect.Field f:CPacketPlayerDigging.class.getDeclaredFields()){if(java.lang.reflect.Modifier.isStatic(f.getModifiers()))continue;f.setAccessible(true);if(f.getType()==BlockPos.class)f.set(c,b);else if(f.getType()==EnumFacing.class)f.set(c,EnumFacing.NORTH);else if(f.getType().isEnum())f.set(c,CPacketPlayerDigging.Action.START_DESTROY_BLOCK);}return c;}
+ static double ms(long a){return (System.nanoTime()-a)/1e6;}
+ static void go(final MinecraftServer s,final PrintWriter o)throws Exception{
+  final WorldServer w=s.func_71218_a(-1);
+  com.mojang.authlib.GameProfile gp=new com.mojang.authlib.GameProfile(UUID.fromString("PLAYER-UUID"),"Tester");
+  final EntityPlayerMP p=new EntityPlayerMP(s,w,gp,new PlayerInteractionManager(w));
+  NetworkManager nm=new NetworkManager(EnumPacketDirection.SERVERBOUND){public void func_179290_a(Packet x){}};java.lang.reflect.Field f=NetworkManager.class.getDeclaredField("field_150746_k");f.setAccessible(true);f.set(nm,Class.forName("io.netty.channel.local.LocalChannel",true,T.class.getClassLoader()).newInstance());final NetHandlerPlayServer nh=new NetHandlerPlayServer(s,nm,p);
+  p.func_70020_e(CompressedStreamTools.func_74796_a(new FileInputStream("/work/srv/world/playerdata/PLAYER-UUID.dat")));
+  p.field_71134_c.func_73076_a(GameType.SURVIVAL);p.field_71075_bZ.field_75102_a=true;p.field_71071_by.field_70461_c=1;
+  String mode="";{Properties pr=new Properties();pr.load(new FileInputStream("/work/ag/mode.txt"));mode=pr.toString();
+   for(String[] q:new String[][]{{"packfixes.AdvancementCheck","enabled","adv"},{"packfixes.PerfFixes","draconicBreakSpeed","de"}})Class.forName(q[0]).getField(q[1]).setBoolean(null,"1".equals(pr.getProperty(q[2],"1")));}
+  for(int cx=15;cx<=22;cx++)for(int cz=26;cz<=100;cz++)w.func_72863_F().func_186025_d(cx,cz);
+  final int X=296,Y=20,Z0=470+Integer.getInteger("ag.z",0);System.setProperty("ag.z",""+(Integer.getInteger("ag.z",0)+0));
+  // solid netherrack block to dig through
+  IBlockState nr=Blocks.field_150424_aL.func_176223_P();for(int x=X-9;x<=X+9;x++)for(int y=Y-6;y<=Y+12;y++)for(int z=Z0-3;z<Z0+TICKS+30;z++)w.func_180501_a(new BlockPos(x,y,z),(x>=X-1&&x<=X+1&&y>=Y&&y<=Y+2&&z<Z0+1)?Blocks.field_150350_a.func_176223_P():nr,2);
+  p.func_70080_a(X+.5,Y,Z0+.5-1,0f,0f);w.func_72838_d(p);w.func_184164_w().func_72683_a(p);p.func_71116_b();
+  p.field_71069_bz.func_75132_a(new IContainerListener(){public void func_71110_a(Container c,NonNullList<ItemStack> l){}public void func_71111_a(Container c,int i,ItemStack t){sent++;Integer q=by.get(i);by.put(i,q==null?1:q+1);}public void func_71112_a(Container c,int a,int b){}public void func_175173_a(Container c,IInventory i){}});
+  o.println("mode="+mode);
+  Object bus=net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+  final long[] st=new long[8];
+  s.func_152344_a(new Runnable(){int t=0,z=Z0,mined=0;public void run(){try{
+    long[] wt=(long[])((Map)MinecraftServer.class.getField("worldTickTimes").get(s)).get(-1);int tc=s.func_71259_af();
+    if(t>0){long d=wt[(tc-1+100)%100];long all=s.field_71311_j[(tc-1+100)%100];st[0]+=d;st[1]=Math.max(st[1],d);st[5]+=all;
+     if(t%20==0){int items=0,xp=0;for(Object e:w.field_72996_f){if(e instanceof net.minecraft.entity.item.EntityItem)items++;else if(e.getClass().getName().toLowerCase().contains("orb"))xp++;}
+      o.printf("t%d z=%d nether avg %.1f max %.1f | server avg %.1f | dig %.1f | onUpdateEntity %.1f | slots/tick %.1f | items %d orbs %d%n",t,z-Z0,st[0]/2e7,st[1]/1e6,st[5]/2e7,st[2]/2e7,st[3]/2e7,sent/20.0,items,xp);o.flush();Arrays.fill(st,0);sent=0;}}
+    if(t++>=TICKS){o.println("slots "+by);by.clear();w.func_72900_e(p);w.func_184164_w().func_72695_c(p);System.setProperty("ag.z",""+(Integer.getInteger("ag.z",0)+TICKS+60));o.println("END");o.close();return;}
+    long a=System.nanoTime();BlockPos b=new BlockPos(X,Y+1,z);
+    if(t<=TICKS){ if(!w.func_175623_d(b)){nh.func_147345_a(dig(b));} if(w.func_175623_d(b)){z++;p.func_70080_a(X+.5,Y,z-1.5,0f,0f);p.field_71070_bA=p.field_71069_bz;}}
+    st[2]+=System.nanoTime()-a;a=System.nanoTime();p.func_71127_g();st[3]+=System.nanoTime()-a;
+    final Runnable me=this;new Thread(){public void run(){try{Thread.sleep(3);}catch(Exception e){}s.func_152344_a(me);}}.start();
+   }catch(Throwable e){e.printStackTrace(o);o.println("END");o.close();}}});
+ }}
