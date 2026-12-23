@@ -5,6 +5,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -13,7 +14,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.1",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.2",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -71,6 +72,14 @@ public class PackFixes {
         PerfFixes.draconicBreakSpeed = cfg.getBoolean("draconicBreakSpeed", "performance", true,
                 "Client and server: Draconic Evolution copies all armor and baubles for every block an area tool checks. "
                         + "Skip it when neither its helmet nor its chestplate is worn (same dig speed).");
+        RecipeCache.enabled = cfg.getBoolean("craftingRecipeCache", "performance", true,
+                "Client and server: remember which recipe the crafting grid matched. Vanilla walks through all recipes "
+                        + "several times for every crafted item, a shift-click on a full stack stopped the server for "
+                        + "seconds. The remembered recipe is still checked, the result is the same.");
+        RtpLimit.load(cfg.getStringList("randomTeleportLimits", "performance", new String[]{"0=4800", "-1=1300", "1=1300"},
+                "Server: /rtp and /rtpd never lead further than this from the centre of the world, as dimension=blocks. "
+                        + "Set it a little below the pregenerated area: generating new chunks stops the server for seconds. "
+                        + "Dimensions that are not listed have no limit. Empty list = off."));
         WorldLeakFix.enabled = cfg.getBoolean("clientWorldLeakFix", "performance", true,
                 "Client: MoBends (preview data) and ToroHealth (health bar) no longer keep the previous world in memory "
                         + "after a dimension change. Without it every dimension change left a whole world in memory and "
@@ -123,5 +132,10 @@ public class PackFixes {
                 LOG.error("Simple Hammers model fix failed to start", t);
             }
         }
+    }
+
+    @Mod.EventHandler
+    public void loadComplete(FMLLoadCompleteEvent event) {
+        RecipeCache.gameLoaded();
     }
 }

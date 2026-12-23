@@ -1,0 +1,16 @@
+import net.minecraft.server.MinecraftServer;import net.minecraft.world.*;import net.minecraft.entity.*;
+import net.minecraftforge.common.util.*;import com.mojang.authlib.GameProfile;import java.io.*;import java.util.*;
+public class T implements Runnable{
+ public void run(){final MinecraftServer s=net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance();
+  s.func_152344_a(new Runnable(){public void run(){try(PrintWriter o=new PrintWriter(new FileWriter("out.txt"))){try{go(s,o);}catch(Throwable t){t.printStackTrace(o);}o.println("END");}catch(IOException e){}}});}
+ static class P extends FakePlayer{int[] at;P(WorldServer w){super(w,new GameProfile(UUID.randomUUID(),"rtptest"));}
+  public Entity changeDimension(int d,ITeleporter t){try{at=new int[2];int i=0;for(String n:new String[]{"val$xClas","val$zClas"}){java.lang.reflect.Field f=t.getClass().getDeclaredField(n);f.setAccessible(true);at[i++]=f.getInt(t);}}catch(Exception e){throw new RuntimeException(e);}return this;}}
+ static void go(MinecraftServer s,PrintWriter o)throws Exception{
+  Class<?> api=Class.forName("com.gmail.picono435.randomtp.api.RandomTPAPI",true,T.class.getClassLoader());
+  java.lang.reflect.Method m=null;for(java.lang.reflect.Method x:api.getMethods())if(x.getName().equals("randomTeleport"))m=x;
+  Class.forName("com.gmail.picono435.randomtp.config.Config",true,T.class.getClassLoader()).getField("maxTries").setInt(null,0);int[][] c={{0,-402,-153},{0,4500,4500},{0,-9000,12000},{-1,0,0},{-1,1200,-1200},{1,0,0},{17,500,500}};
+  for(int[] k:c){WorldServer w=s.func_71218_a(k[0]);P p=new P(w);int N=2000,ax=99999,bx=-99999,az=99999,bz=-99999;long t0=System.nanoTime();
+   for(int i=0;i<N;i++){p.func_70107_b(k[1],70,k[2]);p.at=null;m.invoke(null,p,w);if(p.at==null){o.println("no target");continue;}
+    ax=Math.min(ax,p.at[0]);bx=Math.max(bx,p.at[0]);az=Math.min(az,p.at[1]);bz=Math.max(bz,p.at[1]);}
+   o.printf("dim %d from %d,%d: x %d..%d z %d..%d, %.0f ms each%n",k[0],k[1],k[2],ax,bx,az,bz,(System.nanoTime()-t0)/1e6/N);o.flush();}
+ }}
