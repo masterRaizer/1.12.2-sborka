@@ -14,7 +14,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.2",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.3",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -94,6 +94,16 @@ public class PackFixes {
         simpleHammersModels = cfg.getBoolean("simpleHammersModels", "fixes", true,
                 "Client: gives the hammers of Simple Hammers their models again. The mod registers models and items in a "
                         + "random order, so on some launches the hammers are purple-black.");
+        LootFix.enabled = cfg.getBoolean("lootNoOverfill", "fixes", true,
+                "Server: loot chests keep all of their loot. Vanilla splits big stacks into more pieces than the chest has "
+                        + "free slots and throws the rest away (\"Tried to over-fill a container\" in the log). "
+                        + "Loot tables and chances are unchanged.");
+        ChatLimit.enabled = cfg.getBoolean("longChatNoDisconnect", "fixes", true,
+                "Server: a chat message that does not fit into a packet (for example /ct nbt on a full backpack) is "
+                        + "shortened. Without it the player is disconnected with \"String too big\".");
+        FoliaathFix.enabled = cfg.getBoolean("babyFoliaathClientFood", "fixes", true,
+                "Client: the baby foliaath of Mowzie's Mobs no longer fails to appear on the client (its constructor reads "
+                        + "loot tables, which only the server has).");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {
