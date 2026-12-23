@@ -13,7 +13,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.2",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.4",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -70,6 +70,10 @@ public class PackFixes {
         PerfFixes.draconicBreakSpeed = cfg.getBoolean("draconicBreakSpeed", "performance", true,
                 "Client and server: Draconic Evolution copies all armor and baubles for every block an area tool checks. "
                         + "Skip it when neither its helmet nor its chestplate is worn (same dig speed).");
+        PerfFixes.questItemCheck = cfg.getBoolean("questItemCheck", "performance", true,
+                "Client and server: on every inventory change FTB Quests writes the whole contents of a carried backpack to "
+                        + "NBT for every open item task. Do that only when the task asks for a backpack. "
+                        + "Quests and their progress are unchanged.");
         RecipeCache.enabled = cfg.getBoolean("craftingRecipeCache", "performance", true,
                 "Client and server: remember which recipe the crafting grid matched. Vanilla walks through all recipes "
                         + "several times for every crafted item, a shift-click on a full stack stopped the server for "

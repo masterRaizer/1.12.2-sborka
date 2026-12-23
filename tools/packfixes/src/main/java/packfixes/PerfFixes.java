@@ -8,6 +8,7 @@ public final class PerfFixes {
     public static volatile boolean spawnerSkipEmptyWorlds = true;
     /** Draconic Evolution: no copying of armor and baubles per block when its armor is not worn. */
     public static volatile boolean draconicBreakSpeed = true;
+    public static boolean questItemCheck = true;
 
     private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
