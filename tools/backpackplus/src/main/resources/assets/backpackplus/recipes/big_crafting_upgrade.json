@@ -1,0 +1,24 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "DCD",
+    "CUC",
+    "DCD"
+  ],
+  "key": {
+    "D": {
+      "type": "forge:ore_dict",
+      "ore": "gemDiamond"
+    },
+    "C": {
+      "type": "forge:ore_dict",
+      "ore": "chest"
+    },
+    "U": {
+      "item": "retro_sophisticated_backpacks:crafting_upgrade"
+    }
+  },
+  "result": {
+    "item": "backpackplus:big_crafting_upgrade"
+  }
+}

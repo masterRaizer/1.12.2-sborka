@@ -1,0 +1,31 @@
+{
+  "multipart": [
+    {
+      "when": { "facing": "east" },
+      "apply": {
+        "model": "backpackplus:backpack_draconic",
+        "y": 90
+      }
+    },
+    {
+      "when": { "facing": "north" },
+      "apply": {
+        "model": "backpackplus:backpack_draconic"
+      }
+    },
+    {
+      "when": { "facing": "south" },
+      "apply": {
+        "model": "backpackplus:backpack_draconic",
+        "y": 180
+      }
+    },
+    {
+      "when": { "facing": "west" },
+      "apply": {
+        "model": "backpackplus:backpack_draconic",
+        "y": 270
+      }
+    }
+  ]
+}

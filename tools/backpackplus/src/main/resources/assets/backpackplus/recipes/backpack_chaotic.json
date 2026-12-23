@@ -1,0 +1,29 @@
+{
+  "type": "retro_sophisticated_backpacks:backpack_upgrade_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "draconicevolution"
+    }
+  ],
+  "pattern": [
+    "UNU",
+    "NBN",
+    "UNU"
+  ],
+  "key": {
+    "U": {
+      "item": "draconicevolution:chaos_shard",
+      "data": 0
+    },
+    "N": {
+      "item": "draconicevolution:chaotic_core"
+    },
+    "B": {
+      "item": "backpackplus:backpack_awakened"
+    }
+  },
+  "result": {
+    "item": "backpackplus:backpack_chaotic"
+  }
+}
