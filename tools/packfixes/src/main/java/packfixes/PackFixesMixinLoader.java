@@ -13,7 +13,8 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
     public List<String> getMixinConfigs() {
         return Arrays.asList("mixins.packfixes.json", "mixins.packfixes.corpse.json", "mixins.packfixes.radenchants.json",
                 "mixins.packfixes.vanilla.json", "mixins.packfixes.backpack.json",
-                "mixins.packfixes.treechopper.json", "mixins.packfixes.dynamictrees.json");
+                "mixins.packfixes.treechopper.json", "mixins.packfixes.dynamictrees.json",
+                "mixins.packfixes.draconic.json");
     }
 
     @Override
@@ -24,6 +25,7 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
         if ("mixins.packfixes.backpack.json".equals(mixinConfig)) return Loader.isModLoaded("retro_sophisticated_backpacks");
         if ("mixins.packfixes.treechopper.json".equals(mixinConfig)) return Loader.isModLoaded("treechopper");
         if ("mixins.packfixes.dynamictrees.json".equals(mixinConfig)) return Loader.isModLoaded("dynamictrees");
+        if ("mixins.packfixes.draconic.json".equals(mixinConfig)) return Loader.isModLoaded("draconicevolution");
         return Loader.isModLoaded("ic2");
     }
 }

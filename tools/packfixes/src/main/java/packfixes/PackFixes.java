@@ -12,7 +12,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.7.0",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.0",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
 public class PackFixes {
 
@@ -59,6 +59,13 @@ public class PackFixes {
         PerfFixes.spawnerSkipEmptyWorlds = cfg.getBoolean("spawnerSkipEmptyWorlds", "performance", true,
                 "Server: in a world (dimension) with no players natural spawning spawns nothing, but vanilla still counts "
                         + "all loaded entities for every mob type every tick. Skip that work (same result).");
+        AdvancementCheck.enabled = cfg.getBoolean("fastInventoryAdvancements", "performance", true,
+                "Server: every changed inventory slot (tool durability, backpack pickup) makes vanilla test all "
+                        + "advancements the player has not earned against the whole inventory. Skip those that need an item "
+                        + "the player does not carry. The same advancements are granted.");
+        PerfFixes.draconicBreakSpeed = cfg.getBoolean("draconicBreakSpeed", "performance", true,
+                "Client and server: Draconic Evolution copies all armor and baubles for every block an area tool checks. "
+                        + "Skip it when neither its helmet nor its chestplate is worn (same dig speed).");
         WorldLeakFix.enabled = cfg.getBoolean("clientWorldLeakFix", "performance", true,
                 "Client: MoBends (preview data) and ToroHealth (health bar) no longer keep the previous world in memory "
                         + "after a dimension change. Without it every dimension change left a whole world in memory and "
