@@ -1,0 +1,9 @@
+{
+  "package": "chestplus.mixin",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "required": true,
+  "injectors": {"defaultRequire": 1},
+  "mixins": ["TileEntityIronChestMixin", "TileEntityCrystalChestMixin", "ICChestInventoryHandlerMixin", "BlockIronChestMixin", "ItemChestChangerMixin", "IronChestTypeMixin", "ContainerIronChestMixin", "BackpackItemStackHandlerMixin"],
+  "client": ["GuiChestMixin"]
+}

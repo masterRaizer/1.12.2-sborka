@@ -1,0 +1,38 @@
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.3'
+}
+version = '0.1.0'
+group = 'chestplus'
+base { archivesName.set('chestplus') }
+java { toolchain { languageVersion.set(JavaLanguageVersion.of(8)) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+minecraft {
+    mcVersion.set('1.12.2')
+    mcpMappingChannel.set('stable')
+    mcpMappingVersion.set('39')
+    username.set('Developer')
+}
+repositories {
+    maven { url = 'https://libraries.minecraft.net/'; metadataSources { mavenPom(); artifact() }; content { includeGroup 'lzma' } }
+    maven { url = 'https://nexus.gtnewhorizons.com/repository/public/' }
+    mavenCentral()
+}
+// repo.spongepowered.org is not reachable from the build sandbox
+afterEvaluate { repositories.removeIf { it.hasProperty('url') && it.url.toString().contains('spongepowered') }
+    def gtnh = repositories.findAll { it.hasProperty('url') && it.url.toString().contains('nexus.gtnewhorizons') && !it.name.toLowerCase().contains('mcp') }
+    gtnh.each { repositories.remove(it) }
+    def r = repositories.maven { name = 'gtnhFirst'; url = 'https://nexus.gtnewhorizons.com/repository/public/' }
+    repositories.remove(r)
+    repositories.addFirst(r)
+}
+dependencies {
+    implementation files('libs/mixinbooter-10.7.jar')
+    fileTree('libs').filter { it.name != 'mixinbooter-10.7.jar' }.each { implementation rfg.deobf(files(it)) }
+}
+tasks.register('copyDeps', Copy) { from configurations.compileClasspath; into 'build/devlibs'; duplicatesStrategy = 'exclude' }
+// -Pcheck adds the in-server self test (never shipped)
+if (providers.gradleProperty('check').isPresent()) { sourceSets.main.java.srcDir 'src/check/java'
+    dependencies { fileTree('checklibs').each { compileOnly rfg.deobf(files(it)) } } }
+processResources { inputs.property 'v', project.version; filesMatching('mcmod.info') { expand 'v': project.version } }
+jar { manifest { attributes('FMLCorePlugin': 'chestplus.CorePlugin', 'FMLCorePluginContainsFMLMod': 'true', 'ForceLoadAsMod': 'true') } }

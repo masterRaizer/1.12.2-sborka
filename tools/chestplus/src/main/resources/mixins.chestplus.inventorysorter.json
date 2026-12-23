@@ -1,0 +1,9 @@
+{
+  "package": "chestplus.mixin.compat",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "required": true,
+  "injectors": {"defaultRequire": 1},
+  "mixins": ["ContainerContextAccessor", "MiddleClickSortMixin"],
+  "client": []
+}
