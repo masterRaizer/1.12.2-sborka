@@ -9,6 +9,9 @@
     "CraftingManagerCacheMixin",
     "DropsMixin",
     "EntitySectionMixin",
+    "HighDamageClientPacketMixin",
+    "HighDamagePacketMixin",
+    "HighDamageStackMixin",
     "ItemCollisionsMixin",
     "RestingItemMixin"
   ]
