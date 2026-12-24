@@ -1,0 +1,86 @@
+// Agent-attached checks for packfixes 0.8.5 on a full server (SRG names); results in README.
+import net.minecraft.server.MinecraftServer;import net.minecraft.world.*;import net.minecraft.item.*;import net.minecraft.nbt.*;import net.minecraft.util.*;
+import net.minecraft.entity.player.*;import net.minecraft.entity.*;import net.minecraft.entity.item.*;import net.minecraft.server.management.*;import net.minecraft.block.state.IBlockState;import net.minecraft.block.Block;
+import net.minecraft.inventory.*;import net.minecraft.init.*;import net.minecraft.util.math.*;import net.minecraft.network.*;import net.minecraft.advancements.*;
+import com.feed_the_beast.ftbquests.quest.*;import com.feed_the_beast.ftbquests.quest.task.*;
+import java.io.*;import java.util.*;
+public class T implements Runnable{
+ static MinecraftServer s;static WorldServer w;static PrintWriter o;static int fail;static final int Y=40,Z=700;static int X=296;
+ public void run(){s=net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance();
+  s.func_152344_a(new Runnable(){public void run(){try{o=new PrintWriter("out.txt","UTF-8");go();}catch(Throwable t){t.printStackTrace(o);end();}}});}
+ static void end(){o.println("FAILS "+fail);o.println("END");o.close();}
+ static void ok(boolean b,String m){if(!b)fail++;o.println((b?"PASS ":"FAIL ")+m);o.flush();}
+ static void flag(String c,String f,boolean v)throws Exception{Class.forName("packfixes."+c).getField(f).set(null,v);}
+ static EntityPlayerMP player(UUID id,String name,boolean copy)throws Exception{
+  EntityPlayerMP p=new EntityPlayerMP(s,w,new com.mojang.authlib.GameProfile(id,name),new PlayerInteractionManager(w));
+  NetworkManager nm=new NetworkManager(EnumPacketDirection.SERVERBOUND){public void func_179290_a(Packet x){sent.add(x);}};java.lang.reflect.Field f=NetworkManager.class.getDeclaredField("field_150746_k");f.setAccessible(true);f.set(nm,Class.forName("io.netty.channel.local.LocalChannel",true,T.class.getClassLoader()).newInstance());new NetHandlerPlayServer(s,nm,p);
+  if(copy){p.func_70020_e(CompressedStreamTools.func_74796_a(new FileInputStream("player-copy/PLAYER-UUID.dat")));p.func_184221_a(id);}
+  p.field_71093_bK=0;p.field_71134_c.func_73076_a(GameType.SURVIVAL);p.field_71075_bZ.field_75102_a=true;
+  p.func_70080_a(X+.5,Y,Z-1.5,0f,0f);w.func_72838_d(p);w.func_184164_w().func_72683_a(p);p.func_71116_b();
+  if(copy)p.field_71069_bz.func_75132_a(new com.feed_the_beast.ftbquests.util.FTBQuestsInventoryListener(p));return p;}
+ static List<Object> sent=Collections.synchronizedList(new ArrayList<Object>());
+ static void gone(EntityPlayerMP p){w.func_72900_e(p);w.func_184164_w().func_72695_c(p);}
+ static boolean adv(EntityPlayerMP p,String a){return p.func_192039_O().func_192747_a(s.func_191949_aK().func_192778_a(new ResourceLocation(a))).func_192105_a();}
+ static abstract class St{String n;St(String n){this.n=n;}abstract boolean tick(int t)throws Exception;}
+ static Deque<St> q=new ArrayDeque<St>();
+ static void next(final int t0){s.func_152344_a(new Runnable(){int t=t0;St c=q.poll();public void run(){try{if(c==null){end();return;}if(c.tick(t)){c=q.poll();t=0;}else t++;final Runnable me=this;new Thread(){public void run(){try{Thread.sleep(3);}catch(Exception e){}s.func_152344_a(me);}}.start();}catch(Throwable e){fail++;e.printStackTrace(o);end();}}});}
+ static void keep(EntityPlayerMP p){p.func_70080_a(X+.5,Y,Z-1.5,0f,0f);p.field_70181_x=0;p.field_70122_E=true;p.func_70606_j(p.func_110138_aP());p.func_71127_g();}
+ static int bz=0;static void digOne(EntityPlayerMP p){BlockPos b=new BlockPos(X+1,Y+1,Z+(bz++%20));w.func_180501_a(b,Blocks.field_150348_b.func_176223_P(),2);p.field_71134_c.func_180237_b(b);}
+ static int pn=0;
+ /** kind 0 give, 1 craft slot, 2 casting table; dig or not */
+ static void adv(final String name,final boolean dig,final int kind,final String a){q.add(new St(name){EntityPlayerMP p;int at=-1;
+  boolean tick(int t)throws Exception{if(t==0){p=player(UUID.randomUUID(),"Test"+pn++,false);p.field_71071_by.field_70461_c=0;p.field_71071_by.func_70299_a(0,new ItemStack(Items.field_151046_w));p.field_71071_by.func_70299_a(5,new ItemStack(Blocks.field_150347_e,3));}
+   if(at>=0){if(adv(p,a)){ok(t-at<=22,name+": достижение через "+(t-at)+" тактов");gone(p);return true;}if(t-at>60){ok(false,name+": не выдано");gone(p);return true;}}
+   if(dig&&t>0)digOne(p);
+   if(t==30){if(adv(p,a)){ok(false,name+": уже было");return true;}at=t;
+    if(kind==0)p.field_71071_by.func_70441_a(new ItemStack(Items.field_151042_j));
+    if(kind==1){InventoryCrafting ic=new InventoryCrafting(p.field_71069_bz,3,3);InventoryCraftResult r=new InventoryCraftResult();ItemStack k=new ItemStack(Items.field_151050_s);r.func_70299_a(0,k);new SlotCrafting(p,ic,r,0,0,0).func_190901_a(p,k);p.field_71071_by.func_70441_a(k);}
+    if(kind==2){Block b=Block.func_149684_b("tconstruct:casting");BlockPos c=new BlockPos(X+2,Y,Z-2);w.func_175656_a(c,b.func_176203_a(0));Object te=w.func_175625_s(c);((IInventory)te).func_70299_a(1,new ItemStack(Items.field_151042_j));b.func_180639_a(w,c,w.func_180495_p(c),p,EnumHand.MAIN_HAND,EnumFacing.UP,.5f,1f,.5f);boolean got=false;for(int i=0;i<36;i++)if(p.field_71071_by.func_70301_a(i).func_77973_b()==Items.field_151042_j)got=true;if(!got)o.println("  (отливка не забрана)");}}
+   keep(p);return false;}});}
+ static Task pick(QuestData d,int min){for(Chapter c:ServerQuestFile.INSTANCE.chapters)for(Quest z:c.quests)for(Task t:z.tasks)if(t.getClass()==ItemTask.class){ItemTask i=(ItemTask)t;if(i.count<min||!i.submitItemsOnInventoryChange()||i.items.size()!=1||i.items.get(0).func_77976_d()<8||com.latmod.mods.itemfilters.api.ItemFiltersAPI.isFilter(i.items.get(0)))continue;TaskData x=d.getTaskData(t);if(!x.isComplete()&&x.progress==0&&z.canStartTasks(d))return t;}return null;}
+ static void go()throws Exception{w=s.func_71218_a(0);
+  for(int cx=(X>>4)-5;cx<=(X>>4)+5;cx++)for(int cz=(Z>>4)-5;cz<=(Z>>4)+5;cz++)w.func_72863_F().func_186025_d(cx,cz);
+  for(int x=X-12;x<=X+12;x++)for(int y=Y-1;y<=Y+12;y++)for(int z=Z-12;z<=Z+24;z++)w.func_180501_a(new BlockPos(x,y,z),(y<Y?Blocks.field_150348_b:Blocks.field_150350_a).func_176223_P(),2);
+  adv("вещь подобрана, не копая",false,0,"minecraft:story/smelt_iron");adv("вещь подобрана при копании",true,0,"minecraft:story/smelt_iron");
+  adv("крафт, не копая",false,1,"minecraft:story/iron_tools".replace("iron_tools","upgrade_tools"));adv("крафт при копании",true,1,"minecraft:story/upgrade_tools");
+  adv("отливка, не копая",false,2,"minecraft:story/smelt_iron");adv("отливка при копании",true,2,"minecraft:story/smelt_iron");
+  // quests
+  q.add(new St("quest"){EntityPlayerMP p;Task k;TaskData d;long before;int phase;ItemStack it;boolean tick(int t)throws Exception{
+   if(t==0){p=player(UUID.fromString("PLAYER-UUID"),"TestPlayer",true);for(int i=0;i<36;i++)p.field_71071_by.func_70299_a(i,ItemStack.field_190927_a);p.field_71071_by.field_70461_c=0;p.field_71071_by.func_70299_a(0,new ItemStack(Items.field_151046_w));QuestData qd=ServerQuestFile.INSTANCE.getData(p);k=pick(qd,3);if(k==null){ok(false,"нет подходящего квеста");return true;}d=qd.getTaskData(k);it=((ItemTask)k).items.get(0).func_77946_l();it.func_190920_e(1);}
+   if(t>0)digOne(p);
+   if(t==30){before=d.progress;p.field_71071_by.func_70299_a(20,it.func_77946_l());}
+   if(t>30&&phase==0&&d.progress>before){ok(t-30<=2,"квест («"+it.func_82833_r()+"» x"+((ItemTask)k).count+"): новая вещь засчитана через "+(t-30)+" тактов");phase=1;}
+   if(t==60){before=d.progress;p.field_71071_by.func_70301_a(20).func_190917_f(1);}
+   if(t>60&&phase==1&&d.progress>before){ok(t-60<=22,"квест: вторая такая же засчитана через "+(t-60)+" тактов");phase=2;}
+   if(t>100){if(phase<2)ok(false,"квест: фаза "+phase+" прогресс "+d.progress);gone(p);return true;}keep(p);return false;}});
+  // backpack sync
+  q.add(new St("bag"){EntityPlayerMP p;int slot=-1;net.minecraftforge.items.IItemHandlerModifiable h;int[] at={-1,-1};boolean tick(int t)throws Exception{
+   if(t==0){p=player(UUID.fromString("PLAYER-UUID"),"TestPlayer",true);for(int i=0;i<36&&slot<0;i++)if(p.field_71071_by.func_70301_a(i).func_77973_b().getClass().getName().endsWith("BackpackItem"))slot=i;Object cap=Class.forName("com.cleanroommc.retrosophisticatedbackpacks.capability.Capabilities").getField("BACKPACK_CAPABILITY").get(null);Object x=((net.minecraftforge.common.capabilities.ICapabilityProvider)(Object)p.field_71071_by.func_70301_a(slot)).getCapability((net.minecraftforge.common.capabilities.Capability<Object>)cap,null);h=(net.minecraftforge.items.IItemHandlerModifiable)x.getClass().getMethod("getBackpackItemStackHandler").invoke(x);}
+   int cs=slot<9?slot+36:slot;for(Object x:new ArrayList<Object>(sent))if(x instanceof net.minecraft.network.play.server.SPacketSetSlot){int v=-1;for(java.lang.reflect.Field f:x.getClass().getDeclaredFields())if(f.getType()==int.class){f.setAccessible(true);v=f.getInt(x);}if(v==cs){if(t>40&&t<=80&&at[0]<0)at[0]=t-40;if(t>80&&at[1]<0)at[1]=t-80;}}sent.clear();
+   if(t==40){int e=0;while(!h.getStackInSlot(e).func_190926_b())e++;h.setStackInSlot(e,new ItemStack(Items.field_151045_i,5));}
+   if(t==80)p.field_71071_by.func_70299_a(slot,new ItemStack(Items.field_151045_i));
+   if(t==110){ok(at[0]>0&&at[0]<=21,"рюкзак: изменение внутри ушло клиенту через "+at[0]+" тактов");ok(at[1]>0&&at[1]<=2,"рюкзак: замена вещи в ячейке ушла через "+at[1]+" тактов");gone(p);return true;}keep(p);return false;}});
+  // veinminer
+  for(final boolean on:new boolean[]{false,true})q.add(new St("vein"){EntityPlayerMP p;Object ms;boolean tick(int t)throws Exception{
+   if(t==0){flag("VeinMinerTicks","enabled",on);p=player(UUID.randomUUID(),"Vein"+on,false);p.field_71071_by.field_70461_c=0;p.field_71071_by.func_70299_a(0,new ItemStack(Items.field_151046_w));Class v=Class.forName("portablejim.veinminer.VeinMiner");Object in=v.getField("instance").get(null);for(java.lang.reflect.Field f:v.getDeclaredFields())if(f.getType().getSimpleName().equals("MinerServer")){f.setAccessible(true);ms=f.get(in);}Class ps=Class.forName("portablejim.veinminer.util.PlayerStatus");Object act=null;for(Object e:ps.getEnumConstants())if(e.toString().equals("SNEAK_INACTIVE")||e.toString().equals("INACTIVE")&&false)act=e;o.println("  "+Arrays.toString(ps.getEnumConstants()));
+     ms.getClass().getMethod("addClientPlayer",UUID.class).invoke(ms,p.func_110124_au());for(Object e:ps.getEnumConstants())if(e.toString().equals("ACTIVE"))act=e;ms.getClass().getMethod("setPlayerStatus",UUID.class,ps).invoke(ms,p.func_110124_au(),act);
+     for(BlockPos b:BlockPos.func_177980_a(new BlockPos(X-6,Y,Z),new BlockPos(X-3,Y+3,Z+3)))w.func_180501_a(b,Blocks.field_150366_p.func_176223_P(),2);}
+   if(t==5)p.field_71134_c.func_180237_b(new BlockPos(X-3,Y,Z));
+   if(t==60){int left=0;for(BlockPos b:BlockPos.func_177980_a(new BlockPos(X-6,Y,Z),new BlockPos(X-3,Y+3,Z+3)))if(w.func_180495_p(b).func_177230_c()==Blocks.field_150366_p)left++;int dr=0;for(int i=0;i<36;i++)if(p.field_71071_by.func_70301_a(i).func_77973_b()==Item.func_150898_a(Blocks.field_150366_p))dr+=p.field_71071_by.func_70301_a(i).func_190916_E();for(Object e:w.field_72996_f)if(e instanceof EntityItem&&((EntityItem)e).func_92059_d().func_77973_b()==Item.func_150898_a(Blocks.field_150366_p)){dr+=((EntityItem)e).func_92059_d().func_190916_E();((Entity)e).func_70106_y();}
+    ok(left==0&&dr==64,"VeinMiner "+(on?"с правкой":"без правки")+": из жилы 64 руды осталось "+left+", руды выпало "+dr);gone(p);return true;}
+   keep(p);return false;}});
+  // item collisions
+  q.add(new St("col"){EntityPlayerMP p;int n=0,bad=0,hit=0;boolean tick(int t)throws Exception{if(t==0){p=player(UUID.randomUUID(),"Col",false);for(int i=0;i<400;i++){EntityItem e=new EntityItem(w,X-5+w.field_73012_v.nextDouble()*10,Y+w.field_73012_v.nextDouble()*4,Z+w.field_73012_v.nextDouble()*10,new ItemStack(Items.field_151055_y,64,0));w.func_72838_d(e);}
+    for(int i=0;i<12;i++){EntityBoat b=new EntityBoat(w,X-5+i,Y+1,Z+i%5);w.func_72838_d(b);net.minecraft.entity.monster.EntityShulker h=new net.minecraft.entity.monster.EntityShulker(w);h.func_70107_b(X-4+i,Y,Z+5+i%3);w.func_72838_d(h);}return false;}
+   keep(p);if(t<3)return false;for(Object x:new ArrayList<Object>(w.field_72996_f))if(x.getClass()==EntityItem.class){Entity e=(Entity)x;AxisAlignedBB b=e.func_174813_aQ().func_72321_a(.3,-.5,.3);flag("ItemCollisions","enabled",false);List a=w.func_184144_a(e,b);flag("ItemCollisions","enabled",true);List c=w.func_184144_a(e,b);n++;if(!a.toString().equals(c.toString()))bad++;flag("ItemCollisions","enabled",true);for(Object z:a)if(((AxisAlignedBB)z).field_72337_e-((AxisAlignedBB)z).field_72338_b!=1)hit++;}
+   if(t<30&&bad==0)return false;ok(bad==0&&hit>0,"столкновения предметов: "+n+" предметов, с лодками и шалкерами "+hit+", отличий от игры "+bad);gone(p);for(Object x:new ArrayList<Object>(w.field_72996_f))if(x instanceof EntityItem||x instanceof EntityBoat||x instanceof net.minecraft.entity.monster.EntityShulker)((Entity)x).func_70106_y();return true;}});
+  // quest index superset
+  q.add(new St("idx"){Iterator<Item> it;long n=0,m=0,bad=0;EntityPlayerMP p;Class qi=Class.forName("packfixes.QuestIndex");java.lang.reflect.Method cm=qi.getMethod("candidates",EntityPlayerMP.class,ItemStack.class);List<ItemTask> ts=new ArrayList<ItemTask>();boolean tick(int t)throws Exception{
+   if(t==0){p=player(UUID.randomUUID(),"Idx",false);it=new ArrayList<Item>((Collection)new ArrayList<Item>(){{for(Object i:Item.field_150901_e)add((Item)i);}}).iterator();for(Chapter c:ServerQuestFile.INSTANCE.chapters)for(Quest z:c.quests)for(Task k:z.tasks)if(k instanceof ItemTask&&k.submitItemsOnInventoryChange())ts.add((ItemTask)k);
+     for(ItemTask k:ts)for(ItemStack a:k.items)test(a);}
+   long e=System.nanoTime()+300000000L;while(it.hasNext()&&System.nanoTime()<e){Item i=it.next();NonNullList<ItemStack> l=NonNullList.func_191196_a();try{i.func_150895_a(CreativeTabs(),l);}catch(Throwable z){}if(l.isEmpty())l.add(new ItemStack(i));int c=0;for(ItemStack a:l){if(c++>200)break;test(a);}}
+   if(it.hasNext())return false;ok(bad==0&&m>0,"квесты: "+ts.size()+" заданий, "+n+" вещей, совпадений "+m+", пропущено индексом "+bad);gone(p);return true;}
+   Object CreativeTabsO;net.minecraft.creativetab.CreativeTabs CreativeTabs(){return net.minecraft.creativetab.CreativeTabs.field_78027_g;}
+   void test(ItemStack a)throws Exception{if(a.func_190926_b())return;n++;Set<Object> c=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());c.addAll((List)cm.invoke(null,p,a));for(ItemTask k:ts){boolean r=false;try{r=k.test(a);}catch(Throwable z){}if(r){m++;if(!c.contains(k)){bad++;if(bad<10)o.println("  нет: "+a+" "+k.id);}}}}});
+  next(0);}
+}

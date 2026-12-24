@@ -13,7 +13,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.4",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.5",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -74,6 +74,30 @@ public class PackFixes {
                 "Client and server: on every inventory change FTB Quests writes the whole contents of a carried backpack to "
                         + "NBT for every open item task. Do that only when the task asks for a backpack. "
                         + "Quests and their progress are unchanged.");
+        boolean questIndex = cfg.getBoolean("questIndex", "performance", true,
+                "Server: on every inventory change FTB Quests goes through all quests. Look only at the item tasks that ask "
+                        + "for something the player carries. Quests and their progress are unchanged.");
+        if (Loader.isModLoaded("ftbquests")) {
+            QuestIndex.enabled = questIndex;
+            DigWatch.questCheck = QuestIndex::check;
+        }
+        DigWatch.enabled = cfg.getBoolean("inventoryChecksWhileDigging", "performance", true,
+                "Server: while a player breaks blocks, advancements and quests for items in the inventory are checked once "
+                        + "after a series of changes (within a second) instead of for every block. A new kind of item is "
+                        + "still checked at once, and so is everything crafted, cast or taken from a container.");
+        BackpackSync.enabled = cfg.getBoolean("backpackSync", "performance", true,
+                "Server: Retro Sophisticated Backpacks in the player's inventory are compared with the copy the client has "
+                        + "once a second instead of every tick (that writes the whole contents of each to NBT). Only the "
+                        + "tooltip of a closed backpack can be up to a second late.");
+        PerfFixes.havenLoadedChunks = cfg.getBoolean("havenLoadedChunks", "performance", true,
+                "Server: the Haven enchantment of RadEnchants no longer loads and generates chunks around every monster "
+                        + "about to spawn. It works as before.");
+        ItemCollisions.enabled = cfg.getBoolean("itemCollisions", "performance", true,
+                "Server: a dropped item no longer looks through all other dropped items around it for something to collide "
+                        + "with (items never collide with each other). Thousands of items on the ground cost much less.");
+        boolean veinMiner = cfg.getBoolean("veinMinerEventBus", "performance", true,
+                "Server: VeinMiner no longer adds itself to and removes itself from the event bus for every strike "
+                        + "(~2 ms each). It works as before.");
         RecipeCache.enabled = cfg.getBoolean("craftingRecipeCache", "performance", true,
                 "Client and server: remember which recipe the crafting grid matched. Vanilla walks through all recipes "
                         + "several times for every crafted item, a shift-click on a full stack stopped the server for "
@@ -112,6 +136,11 @@ public class PackFixes {
             } catch (Throwable t) {
                 LOG.error("Tinkers' Reforged block model fix failed to start", t);
             }
+        }
+        MinecraftForge.EVENT_BUS.register(new DigWatch());
+        if (Loader.isModLoaded("veinminer")) {
+            VeinMinerTicks.enabled = veinMiner;
+            MinecraftForge.EVENT_BUS.register(new VeinMinerTicks());
         }
         if (event.getSide().isClient()) MinecraftForge.EVENT_BUS.register(new WorldLeakFix());
         if (TreeLuck.enabled) MinecraftForge.EVENT_BUS.register(new TreeLuck());

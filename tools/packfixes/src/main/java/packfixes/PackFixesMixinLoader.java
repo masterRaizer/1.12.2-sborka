@@ -15,7 +15,7 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
                 "mixins.packfixes.vanilla.json", "mixins.packfixes.backpack.json",
                 "mixins.packfixes.treechopper.json", "mixins.packfixes.dynamictrees.json",
                 "mixins.packfixes.draconic.json", "mixins.packfixes.randomtp.json",
-                "mixins.packfixes.ftbquests.json");
+                "mixins.packfixes.ftbquests.json", "mixins.packfixes.veinminer.json");
     }
 
     @Override
@@ -29,6 +29,7 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
         if ("mixins.packfixes.draconic.json".equals(mixinConfig)) return Loader.isModLoaded("draconicevolution");
         if ("mixins.packfixes.randomtp.json".equals(mixinConfig)) return Loader.isModLoaded("randomtp");
         if ("mixins.packfixes.ftbquests.json".equals(mixinConfig)) return Loader.isModLoaded("ftbquests");
+        if ("mixins.packfixes.veinminer.json".equals(mixinConfig)) return Loader.isModLoaded("veinminer");
         return Loader.isModLoaded("ic2");
     }
 }

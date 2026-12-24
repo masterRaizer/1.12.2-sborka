@@ -9,7 +9,8 @@ public final class PerfFixes {
     /** Draconic Evolution: no copying of armor and baubles per block when its armor is not worn. */
     public static volatile boolean draconicBreakSpeed = true;
     public static boolean questItemCheck = true;
-
+    /** RadEnchants: Haven looks for its wearers in loaded chunks only. */
+    public static volatile boolean havenLoadedChunks = true;
     private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Logs once per fix that it is working (proof that the mixin applied). */
