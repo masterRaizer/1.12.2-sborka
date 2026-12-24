@@ -10,6 +10,7 @@
     "DropsMixin",
     "EntitySectionMixin",
     "ItemCollisionsMixin",
+    "ExplosionBlocksMixin",
     "RestingItemMixin"
   ]
 }

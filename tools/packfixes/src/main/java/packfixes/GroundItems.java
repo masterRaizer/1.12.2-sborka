@@ -1,7 +1,9 @@
 package packfixes;
 
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -119,9 +121,37 @@ public final class GroundItems {
         }
     }
 
+    /** The orb that takes the experience of the next ones. */
+    private static EntityXPOrb openOrb;
+    private static int openOrbSince;
+    public static volatile boolean mergeOrbs = true;
+
+    /** True when the experience of a new orb went to one that has just appeared nearby. */
+    public static boolean joinOrb(Entity joining) {
+        if (!mergeOrbs || !(joining instanceof EntityXPOrb) || joining.world.isRemote) return false;
+        EntityXPOrb orb = (EntityXPOrb) joining;
+        if (orb.getClass() != EntityXPOrb.class) {
+            // the big orb that Clumps puts in the place of a new one
+            if (DigWatch.diggingNow(orb.world, new BlockPos(orb))) {
+                openOrb = orb;
+                openOrbSince = DigWatch.now();
+            }
+            return false;
+        }
+        if (openOrb == null || openOrb.isDead || !openOrb.addedToChunk || openOrb.world != orb.world || orb.xpValue <= 0
+                || openOrb.xpValue <= 0 || openOrb.xpValue > 1_000_000 || DigWatch.now() - openOrbSince > MERGE_TICKS
+                || openOrb.getDistanceSq(orb) > MERGE_DISTANCE_SQ || !DigWatch.diggingNow(orb.world, new BlockPos(orb))) {
+            return false;
+        }
+        openOrb.xpValue += orb.xpValue;
+        PerfFixes.working("mergeOrbs");
+        return true;
+    }
+
     /** Nobody digs: keep no entity (and with it no world) in memory. */
     static void forget() {
         if (!OPEN.isEmpty()) OPEN.clear();
+        openOrb = null;
     }
 
     private GroundItems() {}

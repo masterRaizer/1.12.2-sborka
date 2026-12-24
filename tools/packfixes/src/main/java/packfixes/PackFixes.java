@@ -15,7 +15,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.7",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.10",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -106,6 +106,14 @@ public class PackFixes {
         PerfFixes.areaMiningTimeLeft = cfg.getBoolean("areaMiningTimeLeft", "performance", false,
                 "Server: the queued part of a large Tinkers Overdrive area takes only the time left of the 50 ms tick. "
                         + "The same blocks are broken, but one area takes about twice as many ticks.");
+        GroundItems.mergeOrbs = cfg.getBoolean("mergeOrbs", "performance", true,
+                "Server: experience orbs that appear while a player digs join one that has just appeared within 6 blocks "
+                        + "(needs Clumps). The amount of experience is the same.");
+        Explosions.gradualChains = cfg.getBoolean("gradualExplosionChains", "performance", true,
+                "Server: tiberium ore blown up by an explosion explodes in one of the next ticks. The whole chain in one tick "
+                        + "stopped the server for up to 0.4 s.");
+        Explosions.blockCache = cfg.getBoolean("explosionBlockCache", "performance", true,
+                "Server: the rays of an explosion ask the world for each block once. The result is the same.");
         ClassWarmup.enabled = cfg.getBoolean("classWarmup", "performance", true,
                 "Server: code that was first needed in the middle of the game (a new block, mob or machine) stops the server "
                         + "while it loads. Remember it in packfixes-classes.txt and load it at the next start instead.");
@@ -152,6 +160,7 @@ public class PackFixes {
             }
         }
         MinecraftForge.EVENT_BUS.register(new DigWatch());
+        MinecraftForge.EVENT_BUS.register(new Explosions());
         if (Loader.isModLoaded("veinminer")) {
             VeinMinerTicks.enabled = veinMiner;
             MinecraftForge.EVENT_BUS.register(new VeinMinerTicks());
