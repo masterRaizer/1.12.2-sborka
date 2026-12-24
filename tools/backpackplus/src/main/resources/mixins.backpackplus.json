@@ -1,0 +1,9 @@
+{
+  "package": "backpackplus.mixin",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "required": true,
+  "injectors": {"defaultRequire": 1},
+  "mixins": ["BackpackPatchMixin", "BackpackItemStackHelperMixin", "BackpackGuiHolderMixin", "BackpackPanelMixin", "UpgradeSlotUpdateGroupMixin", "BackpackContainerMixin", "ModularUpgradeSlotMixin", "UpgradeSlotSHMixin", "BackpackSHMixin"],
+  "client": ["BackpackPanelClientMixin", "SortMixin", "UpgradeSlotGroupWidgetMixin", "TabWidgetMixin", "BackpackSlotMixin", "ModelLoaderMixin", "BasicTabMixin", "CraftingTabMixin"]
+}

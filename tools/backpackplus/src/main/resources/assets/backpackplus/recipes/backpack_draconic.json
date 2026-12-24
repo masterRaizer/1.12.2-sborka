@@ -1,0 +1,29 @@
+{
+  "type": "retro_sophisticated_backpacks:backpack_upgrade_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "draconicevolution"
+    }
+  ],
+  "pattern": [
+    "UNU",
+    "NBN",
+    "UNU"
+  ],
+  "key": {
+    "U": {
+      "item": "draconicevolution:draconium_block",
+      "data": 0
+    },
+    "N": {
+      "item": "draconicevolution:wyvern_core"
+    },
+    "B": {
+      "item": "retro_sophisticated_backpacks:backpack_obsidian"
+    }
+  },
+  "result": {
+    "item": "backpackplus:backpack_draconic"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "package": "backpackplus.mixin",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "required": true,
+  "injectors": {"defaultRequire": 1},
+  "mixins": ["TreeHandlerMixin"],
+  "client": []
+}
