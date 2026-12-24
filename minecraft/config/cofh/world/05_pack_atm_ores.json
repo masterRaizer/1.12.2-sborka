@@ -15,7 +15,7 @@
 				"cluster-size": 4
 			},
 			"cluster-count": 1,
-			"chunk-chance": 2,
+			"chunk-chance": 1,
 			"min-height": 4,
 			"max-height": 20,
 			"retrogen": "false",
@@ -23,7 +23,7 @@
 			"dimension": {
 				"restriction": "whitelist",
 				"value": [
-					0
+					0, 1210
 				]
 			}
 		},
@@ -37,7 +37,7 @@
 				"material": "minecraft:end_stone",
 				"cluster-size": 3
 			},
-			"cluster-count": 1,
+			"cluster-count": 2,
 			"chunk-chance": 3,
 			"min-height": 20,
 			"max-height": 60,
