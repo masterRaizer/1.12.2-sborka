@@ -15,11 +15,17 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
                 "mixins.packfixes.vanilla.json", "mixins.packfixes.backpack.json",
                 "mixins.packfixes.treechopper.json", "mixins.packfixes.dynamictrees.json",
                 "mixins.packfixes.draconic.json", "mixins.packfixes.randomtp.json",
-                "mixins.packfixes.ftbquests.json", "mixins.packfixes.veinminer.json");
+                "mixins.packfixes.ftbquests.json", "mixins.packfixes.veinminer.json", "mixins.packfixes.quarkroots.json",
+                "mixins.packfixes.melting.json", "mixins.packfixes.radclasses.json",
+                "mixins.packfixes.mineshafts.json");
     }
 
     @Override
     public boolean shouldMixinConfigQueue(String mixinConfig) {
+        if ("mixins.packfixes.quarkroots.json".equals(mixinConfig)) return Loader.isModLoaded("quark");
+        if ("mixins.packfixes.radclasses.json".equals(mixinConfig)) return Loader.isModLoaded("radenchants");
+        if ("mixins.packfixes.mineshafts.json".equals(mixinConfig)) return Loader.isModLoaded("bettermineshafts");
+        if ("mixins.packfixes.melting.json".equals(mixinConfig)) return Loader.isModLoaded("tconstruct");
         if ("mixins.packfixes.corpse.json".equals(mixinConfig)) return Loader.isModLoaded("corpse");
         if ("mixins.packfixes.radenchants.json".equals(mixinConfig)) return Loader.isModLoaded("radenchants");
         if ("mixins.packfixes.vanilla.json".equals(mixinConfig)) return true;

@@ -57,6 +57,8 @@ dependencies {
     compileOnly files(System.getenv('APPDATA') + '/PrismLauncher/instances/1.12.2-edit/minecraft/mods/DynamicTrees-1.12.2-0.9.29.jar')
 
     compileOnly files(System.getenv('APPDATA') + '/PrismLauncher/instances/1.12.2-edit/minecraft/mods/Draconic-Evolution-1.12.2-2.3.27.353-universal.jar')
+    compileOnly files(System.getenv('APPDATA') + '/PrismLauncher/instances/1.12.2-edit/minecraft/mods/TConstruct-1.12.2-2.13.0.183.jar')
+    compileOnly files(System.getenv('APPDATA') + '/PrismLauncher/instances/1.12.2-edit/minecraft/mods/BetterMineshaftsForge-1.12.2-2.2.1.jar')
 
     // Example - Dependency descriptor:
     // 'com.google.code.gson:gson:2.8.6' << group: com.google.code.gson, name:gson, version:2.8.6
