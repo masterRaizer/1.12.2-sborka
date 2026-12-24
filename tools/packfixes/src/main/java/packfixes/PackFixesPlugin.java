@@ -1,6 +1,6 @@
 package packfixes;
 
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
@@ -13,7 +13,7 @@ public class PackFixesPlugin implements IFMLLoadingPlugin, IEarlyMixinLoader {
 
     @Override
     public List<String> getMixinConfigs() {
-        return Collections.singletonList("mixins.packfixes.early.json");
+        return Arrays.asList("mixins.packfixes.early.json", "mixins.packfixes.stalls.json");
     }
 
     @Override
