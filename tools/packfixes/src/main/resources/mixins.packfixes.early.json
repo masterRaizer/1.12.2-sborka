@@ -7,7 +7,9 @@
   "mixins": [
     "BackpackSyncMixin",
     "CraftingManagerCacheMixin",
+    "DropsMixin",
     "EntitySectionMixin",
-    "ItemCollisionsMixin"
+    "ItemCollisionsMixin",
+    "RestingItemMixin"
   ]
 }

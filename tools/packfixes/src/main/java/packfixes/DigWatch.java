@@ -12,6 +12,8 @@ import net.minecraft.inventory.Container;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerContainerEvent;
@@ -41,6 +43,8 @@ public final class DigWatch {
     private static final Map<EntityPlayerMP, Digger> DIGGERS = new WeakHashMap<>();
     private static int now;
     private static boolean flushing;
+    /** Start of the current server tick. */
+    static long tickStart;
 
     private static final class Digger {
         int lastBreak;
@@ -116,6 +120,21 @@ public final class DigWatch {
         }
     }
 
+    /** True when a player broke a block near this place in this tick. */
+    static boolean diggingNow(World world, BlockPos pos) {
+        for (Map.Entry<EntityPlayerMP, Digger> entry : DIGGERS.entrySet()) {
+            EntityPlayerMP player = entry.getKey();
+            if (entry.getValue().lastBreak == now && player.world == world && player.getDistanceSq(pos) < 32 * 32) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static int now() {
+        return now;
+    }
+
     private static void stop(EntityPlayer owner) {
         if (owner instanceof EntityPlayerMP) {
             Digger digger = DIGGERS.remove(owner);
@@ -129,7 +148,7 @@ public final class DigWatch {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void breaking(BlockEvent.BreakEvent event) {
-        if (enabled && event.getPlayer() instanceof EntityPlayerMP && !(event.getPlayer() instanceof FakePlayer)) {
+        if (event.getPlayer() instanceof EntityPlayerMP && !(event.getPlayer() instanceof FakePlayer)) {
             DIGGERS.computeIfAbsent((EntityPlayerMP) event.getPlayer(), ignored -> new Digger()).lastBreak = now;
         }
     }
@@ -137,10 +156,12 @@ public final class DigWatch {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void tick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
+            tickStart = System.nanoTime();
             now++;
             return;
         }
         if (DIGGERS.isEmpty()) {
+            GroundItems.forget();
             return;
         }
         for (Map.Entry<EntityPlayerMP, Digger> entry : new ArrayList<>(DIGGERS.entrySet())) {

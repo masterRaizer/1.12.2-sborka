@@ -25,9 +25,11 @@ public final class ItemCollisions {
         List<Object> packfixes$obstacles();
     }
 
-    /** Exact classes only: a subclass from a mod may have a collision box. */
+    /** Known classes only: a subclass from another mod may have a collision box. Clumps merges orbs into its own. */
     public static boolean passable(Object entity) {
-        return entity != null && (entity.getClass() == EntityItem.class || entity.getClass() == EntityXPOrb.class);
+        return entity != null && (entity.getClass() == EntityItem.class || entity.getClass() == EntityXPOrb.class
+                || entity instanceof EntityXPOrb
+                && entity.getClass().getName().equals("com.blamejared.clumps.entities.EntityXPOrbBig"));
     }
 
     /** World.getEntitiesWithinAABBExcludingEntity without items and experience orbs. */

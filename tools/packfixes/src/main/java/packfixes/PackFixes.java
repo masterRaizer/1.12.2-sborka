@@ -6,6 +6,8 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -13,7 +15,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.5",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.7",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -95,6 +97,18 @@ public class PackFixes {
         ItemCollisions.enabled = cfg.getBoolean("itemCollisions", "performance", true,
                 "Server: a dropped item no longer looks through all other dropped items around it for something to collide "
                         + "with (items never collide with each other). Thousands of items on the ground cost much less.");
+        GroundItems.restingItems = cfg.getBoolean("restingItems", "performance", true,
+                "Server: a dropped item that lies still is updated fully only every tenth tick, or at once when the block "
+                        + "under it or around it changes or something pushes it. It ages and despawns as before.");
+        GroundItems.mergeDrops = cfg.getBoolean("mergeDrops", "performance", true,
+                "Server: equal items that fall while a player digs lie down in full stacks (up to 6 blocks from their block) "
+                        + "instead of one small stack per broken block. The number of items is the same.");
+        PerfFixes.areaMiningTimeLeft = cfg.getBoolean("areaMiningTimeLeft", "performance", false,
+                "Server: the queued part of a large Tinkers Overdrive area takes only the time left of the 50 ms tick. "
+                        + "The same blocks are broken, but one area takes about twice as many ticks.");
+        ClassWarmup.enabled = cfg.getBoolean("classWarmup", "performance", true,
+                "Server: code that was first needed in the middle of the game (a new block, mob or machine) stops the server "
+                        + "while it loads. Remember it in packfixes-classes.txt and load it at the next start instead.");
         boolean veinMiner = cfg.getBoolean("veinMinerEventBus", "performance", true,
                 "Server: VeinMiner no longer adds itself to and removes itself from the event bus for every strike "
                         + "(~2 ms each). It works as before.");
@@ -148,6 +162,16 @@ public class PackFixes {
             MinecraftForge.EVENT_BUS.register(new AxeSpeedFix());
             LOG.info("Vanilla axe speed fix enabled");
         }
+    }
+
+    @Mod.EventHandler
+    public void serverAboutToStart(FMLServerAboutToStartEvent event) {
+        if (event.getSide().isServer()) ClassWarmup.load();
+    }
+
+    @Mod.EventHandler
+    public void serverStarted(FMLServerStartedEvent event) {
+        if (event.getSide().isServer()) ClassWarmup.started();
     }
 
     @Mod.EventHandler
