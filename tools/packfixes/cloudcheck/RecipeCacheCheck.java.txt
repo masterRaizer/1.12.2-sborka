@@ -1,0 +1,50 @@
+import net.minecraft.server.MinecraftServer;import net.minecraft.world.*;import net.minecraft.item.*;import net.minecraft.item.crafting.*;
+import net.minecraft.inventory.*;import net.minecraft.util.math.BlockPos;import net.minecraft.util.NonNullList;import net.minecraft.network.*;
+import net.minecraftforge.common.util.*;import java.io.*;import java.util.*;
+// same recipe with and without the cache; shift-click result and time
+public class T implements Runnable{
+ public void run(){final MinecraftServer s=net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance();
+  s.func_152344_a(new Runnable(){public void run(){try(PrintWriter o=new PrintWriter(new FileWriter("out.txt"))){try{go(s,o);}catch(Throwable t){t.printStackTrace(o);}o.println("END");}catch(IOException e){}}});}
+ static java.lang.reflect.Field EN;static void on(boolean b)throws Exception{EN.setBoolean(null,b);}
+ static NonNullList<ItemStack> L(InventoryCrafting m)throws Exception{java.lang.reflect.Field f=InventoryCrafting.class.getDeclaredField("field_70466_a");f.setAccessible(true);return (NonNullList<ItemStack>)f.get(m);}
+ static ItemStack[] grid(IRecipe r,int count)throws Exception{List<Ingredient> in=r.func_192400_c();if(in.size()<1||in.size()>9)return null;
+  int wd=(r instanceof net.minecraftforge.common.crafting.IShapedRecipe)?((net.minecraftforge.common.crafting.IShapedRecipe)r).getRecipeWidth():3;
+  ItemStack[] g=new ItemStack[9];int k=0;for(int j=0;j<in.size();j++){ItemStack[] m=(ItemStack[])Ingredient.class.getMethod("func_193365_a").invoke(in.get(j));if(m.length==0){if(in.get(j)!=Ingredient.field_193370_a)return null;continue;}
+   ItemStack x=m[0].func_77946_l();if(x.func_77952_i()==32767)x.func_77964_b(0);x.func_190920_e(Math.min(count,x.func_77976_d()));g[(j/wd)*3+j%wd]=x;k++;}return k==0?null:g;}
+ static String dump(FakePlayer p,ContainerWorkbench c){Map<String,Integer> m=new TreeMap<String,Integer>();
+  for(int i=0;i<36;i++){ItemStack x=p.field_71071_by.func_70301_a(i);if(!x.func_190926_b())m.merge(Item.field_150901_e.func_177774_c(x.func_77973_b())+"@"+x.func_77952_i()+x.func_77978_p(),x.func_190916_E(),Integer::sum);}
+  StringBuilder b=new StringBuilder(m.toString());for(int i=0;i<9;i++)b.append(c.field_75162_e.func_70301_a(i)).append(',');return b.toString();}
+ static void go(MinecraftServer s,PrintWriter o)throws Exception{
+  EN=Class.forName("packfixes.RecipeCache",true,T.class.getClassLoader()).getField("enabled");
+  WorldServer w=s.func_71218_a(0);FakePlayer p=FakePlayerFactory.getMinecraft(w);
+  NetworkManager nm=new NetworkManager(EnumPacketDirection.SERVERBOUND){public void func_179290_a(Packet x){}};java.lang.reflect.Field f=NetworkManager.class.getDeclaredField("field_150746_k");f.setAccessible(true);f.set(nm,Class.forName("io.netty.channel.local.LocalChannel",true,T.class.getClassLoader()).newInstance());new NetHandlerPlayServer(s,nm,p);
+  List<IRecipe> all=new ArrayList<IRecipe>();for(Object r:CraftingManager.field_193380_a){all.add((IRecipe)r);p.func_192037_E().func_194073_a((IRecipe)r);}
+  Random rnd=new Random(5);Collections.shuffle(all,rnd);
+  int rnd2=0,conf=0,cbad=0,honored=0;java.lang.reflect.Method CH=InventoryCrafting.class.getMethod("overdriveChooseRecipe",net.minecraft.util.ResourceLocation.class);Collections.sort(all,new Comparator<IRecipe>(){public int compare(IRecipe a,IRecipe b){return k(a)-k(b);}int k(IRecipe a){String q=""+CraftingManager.field_193380_a.func_177774_c(a);return q.startsWith("thermalfoundation:ice")||q.startsWith("thermalfoundation:redstone")?0:1;}});int same=0,diff=0,none=0,err=0;long off=0,first=0,hit=0;long T0=System.nanoTime();
+  List<ItemStack[]> prev=new ArrayList<ItemStack[]>();
+  for(IRecipe r:all){if(System.nanoTime()-T0>20e9)break;try{ItemStack[] g=grid(r,3);if(g==null)continue;
+    ContainerWorkbench c=new ContainerWorkbench(p.field_71071_by,w,new BlockPos(0,64,0));InventoryCrafting m=c.field_75162_e;
+    for(int j=0;j<9;j++)if(g[j]!=null)L(m).set(j,g[j]);
+    on(false);long a=System.nanoTime();IRecipe e=CraftingManager.func_192413_b(m,w);String g0=L(m).toString();String er=""+CraftingManager.func_180303_b(m,w);String g1=L(m).toString();IRecipe e4=CraftingManager.func_192413_b(m,w);if(e4!=e){o.println("grid changed by the recipe itself, cache off: "+CraftingManager.field_193380_a.func_177774_c(r)+" "+g0+" -> "+g1);for(int j=0;j<9;j++)if(g[j]!=null){ItemStack[] gg=grid(r,3);L(m).set(j,gg[j]);g[j]=gg[j];}}long b=System.nanoTime();
+    on(true);IRecipe x=CraftingManager.func_192413_b(m,w);long d=System.nanoTime();boolean ok=x==e;String why="";
+    for(int q=0;q<3;q++){for(int j=0;j<9;j++)if(g[j]!=null&&q<2&&g[j].func_77976_d()>1)g[j].func_190920_e(3-q);IRecipe y=CraftingManager.func_192413_b(m,w);if(y!=e){ok=false;why+=" count"+q;}}
+    long h=System.nanoTime();for(int j=0;j<9;j++)if(g[j]!=null&&g[j].func_77976_d()>1)g[j].func_190920_e(Math.min(3,g[j].func_77976_d()));String e2=""+CraftingManager.func_180303_b(m,w);if(!e2.equals(er)){on(false);String e3=""+CraftingManager.func_180303_b(m,w);on(true);if(!e3.equals(e2)){ok=false;why+=" rest "+er+e2+e3;}else rnd2++;}
+    IRecipe z=null;for(Object q:CraftingManager.field_193380_a)if(q!=e&&((IRecipe)q).func_77569_a(m,w)){z=(IRecipe)q;break;}
+    if(z!=null){conf++;CH.invoke(m,CraftingManager.field_193380_a.func_177774_c(z));IRecipe c1=CraftingManager.func_192413_b(m,w);on(false);IRecipe c2=CraftingManager.func_192413_b(m,w);on(true);if(c2==z)honored++;CH.invoke(m,new Object[]{null});if(c1!=c2||CraftingManager.func_192413_b(m,w)!=e)cbad++;}
+    if(g[4]!=null){int dm=g[4].func_77952_i();L(m).set(4,ItemStack.field_190927_a);IRecipe v=CraftingManager.func_192413_b(m,w);on(false);if(v!=CraftingManager.func_192413_b(m,w)){ok=false;why+=" slot removed";}on(true);}
+    off+=(b-a)/2;first+=d-b;hit+=h-d;if(e==null)none++;if(ok)same++;else{diff++;if(diff<6)o.println("DIFF "+why+" "+CraftingManager.field_193380_a.func_177774_c(r)+" "+(e==null?null:CraftingManager.field_193380_a.func_177774_c(e))+" "+(x==null?null:CraftingManager.field_193380_a.func_177774_c(x)));}
+   }catch(Throwable t){err++;if(err<4)o.println(CraftingManager.field_193380_a.func_177774_c(r)+" "+t);}}
+  int n=Math.max(1,same+diff);o.printf("recipes %d of %d: same %d, different %d, no match %d, errors %d; search off %.2f ms, first %.2f ms, again %.3f ms%n",n,all.size(),same,diff,none,err,off/1e6/n,first/1e6/n,hit/3e6/n);o.flush();
+  o.println("remainder changes by itself "+rnd2+"; several recipes fit "+conf+", player choice honored "+honored+", differs with cache "+cbad);if(true)return;
+  T0=System.nanoTime();int done=0,bad=0;
+  for(IRecipe r:all){if(done>=12||System.nanoTime()-T0>20e9)break;String id=""+CraftingManager.field_193380_a.func_177774_c(r);if(done<8&&!id.matches("(thermalfoundation|enderio|ic2|minecraft|mekanism|tconstruct).*"))continue;
+   try{ItemStack[] g=grid(r,64);if(g==null)continue;int k=0;for(ItemStack x:g)if(x!=null){k++;if(x.func_190916_E()<64)k=-99;}if(k<4)continue;
+    String[] res=new String[2];double[] ms=new double[2];for(int z=0;z<2;z++){on(z==1);p.field_71071_by.func_174888_l();ContainerWorkbench c=new ContainerWorkbench(p.field_71071_by,w,new BlockPos(0,64,0));p.field_71070_bA=c;
+     for(int j=0;j<9;j++)if(g[j]!=null)c.field_75162_e.func_70299_a(j,g[j].func_77946_l());
+     if(c.field_75160_f.func_70301_a(0).func_190926_b()){k=0;break;}
+     long t=System.nanoTime();c.func_184996_a(0,0,ClickType.QUICK_MOVE,p);ms[z]=(System.nanoTime()-t)/1e6;res[z]=dump(p,c);}
+    if(k==0)continue;done++;boolean ok=res[0].equals(res[1]);if(!ok){bad++;o.println(res[0]+"\n"+res[1]);}
+    o.printf("%-50s shift-click off %.0f ms, on %.0f ms, %s%n",id,ms[0],ms[1],ok?"same result":"DIFFERENT");o.flush();
+   }catch(Throwable t){o.println(id+" "+t);}}
+  o.println("shift-clicks "+done+", different "+bad);p.field_71071_by.func_174888_l();on(true);}
+}

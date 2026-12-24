@@ -4,7 +4,10 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -12,8 +15,11 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.7.0",
-        acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.10",
+        acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
+        // block models and the assets folder repair these mods, so packfixes has to load after them
+        dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
+                + "after:extrabees;after:novaeng_core;after:enderio;after:enderiomachines;after:tconstruct;after:tinkersbackports")
 public class PackFixes {
 
     static final Logger LOG = LogManager.getLogger("packfixes");
@@ -59,6 +65,69 @@ public class PackFixes {
         PerfFixes.spawnerSkipEmptyWorlds = cfg.getBoolean("spawnerSkipEmptyWorlds", "performance", true,
                 "Server: in a world (dimension) with no players natural spawning spawns nothing, but vanilla still counts "
                         + "all loaded entities for every mob type every tick. Skip that work (same result).");
+        AdvancementCheck.enabled = cfg.getBoolean("fastInventoryAdvancements", "performance", true,
+                "Server: every changed inventory slot (tool durability, backpack pickup) makes vanilla test all "
+                        + "advancements the player has not earned against the whole inventory. Skip those that need an item "
+                        + "the player does not carry. The same advancements are granted.");
+        PerfFixes.draconicBreakSpeed = cfg.getBoolean("draconicBreakSpeed", "performance", true,
+                "Client and server: Draconic Evolution copies all armor and baubles for every block an area tool checks. "
+                        + "Skip it when neither its helmet nor its chestplate is worn (same dig speed).");
+        PerfFixes.questItemCheck = cfg.getBoolean("questItemCheck", "performance", true,
+                "Client and server: on every inventory change FTB Quests writes the whole contents of a carried backpack to "
+                        + "NBT for every open item task. Do that only when the task asks for a backpack. "
+                        + "Quests and their progress are unchanged.");
+        boolean questIndex = cfg.getBoolean("questIndex", "performance", true,
+                "Server: on every inventory change FTB Quests goes through all quests. Look only at the item tasks that ask "
+                        + "for something the player carries. Quests and their progress are unchanged.");
+        if (Loader.isModLoaded("ftbquests")) {
+            QuestIndex.enabled = questIndex;
+            DigWatch.questCheck = QuestIndex::check;
+        }
+        DigWatch.enabled = cfg.getBoolean("inventoryChecksWhileDigging", "performance", true,
+                "Server: while a player breaks blocks, advancements and quests for items in the inventory are checked once "
+                        + "after a series of changes (within a second) instead of for every block. A new kind of item is "
+                        + "still checked at once, and so is everything crafted, cast or taken from a container.");
+        BackpackSync.enabled = cfg.getBoolean("backpackSync", "performance", true,
+                "Server: Retro Sophisticated Backpacks in the player's inventory are compared with the copy the client has "
+                        + "once a second instead of every tick (that writes the whole contents of each to NBT). Only the "
+                        + "tooltip of a closed backpack can be up to a second late.");
+        PerfFixes.havenLoadedChunks = cfg.getBoolean("havenLoadedChunks", "performance", true,
+                "Server: the Haven enchantment of RadEnchants no longer loads and generates chunks around every monster "
+                        + "about to spawn. It works as before.");
+        ItemCollisions.enabled = cfg.getBoolean("itemCollisions", "performance", true,
+                "Server: a dropped item no longer looks through all other dropped items around it for something to collide "
+                        + "with (items never collide with each other). Thousands of items on the ground cost much less.");
+        GroundItems.restingItems = cfg.getBoolean("restingItems", "performance", true,
+                "Server: a dropped item that lies still is updated fully only every tenth tick, or at once when the block "
+                        + "under it or around it changes or something pushes it. It ages and despawns as before.");
+        GroundItems.mergeDrops = cfg.getBoolean("mergeDrops", "performance", true,
+                "Server: equal items that fall while a player digs lie down in full stacks (up to 6 blocks from their block) "
+                        + "instead of one small stack per broken block. The number of items is the same.");
+        PerfFixes.areaMiningTimeLeft = cfg.getBoolean("areaMiningTimeLeft", "performance", false,
+                "Server: the queued part of a large Tinkers Overdrive area takes only the time left of the 50 ms tick. "
+                        + "The same blocks are broken, but one area takes about twice as many ticks.");
+        GroundItems.mergeOrbs = cfg.getBoolean("mergeOrbs", "performance", true,
+                "Server: experience orbs that appear while a player digs join one that has just appeared within 6 blocks "
+                        + "(needs Clumps). The amount of experience is the same.");
+        Explosions.gradualChains = cfg.getBoolean("gradualExplosionChains", "performance", true,
+                "Server: tiberium ore blown up by an explosion explodes in one of the next ticks. The whole chain in one tick "
+                        + "stopped the server for up to 0.4 s.");
+        Explosions.blockCache = cfg.getBoolean("explosionBlockCache", "performance", true,
+                "Server: the rays of an explosion ask the world for each block once. The result is the same.");
+        ClassWarmup.enabled = cfg.getBoolean("classWarmup", "performance", true,
+                "Server: code that was first needed in the middle of the game (a new block, mob or machine) stops the server "
+                        + "while it loads. Remember it in packfixes-classes.txt and load it at the next start instead.");
+        boolean veinMiner = cfg.getBoolean("veinMinerEventBus", "performance", true,
+                "Server: VeinMiner no longer adds itself to and removes itself from the event bus for every strike "
+                        + "(~2 ms each). It works as before.");
+        RecipeCache.enabled = cfg.getBoolean("craftingRecipeCache", "performance", true,
+                "Client and server: remember which recipe the crafting grid matched. Vanilla walks through all recipes "
+                        + "several times for every crafted item, a shift-click on a full stack stopped the server for "
+                        + "seconds. The remembered recipe is still checked, the result is the same.");
+        RtpLimit.load(cfg.getStringList("randomTeleportLimits", "performance", new String[]{"0=4800", "-1=1300", "1=1300"},
+                "Server: /rtp and /rtpd never lead further than this from the centre of the world, as dimension=blocks. "
+                        + "Set it a little below the pregenerated area: generating new chunks stops the server for seconds. "
+                        + "Dimensions that are not listed have no limit. Empty list = off."));
         WorldLeakFix.enabled = cfg.getBoolean("clientWorldLeakFix", "performance", true,
                 "Client: MoBends (preview data) and ToroHealth (health bar) no longer keep the previous world in memory "
                         + "after a dimension change. Without it every dimension change left a whole world in memory and "
@@ -67,6 +136,9 @@ public class PackFixes {
                 "Client and server: the feeding upgrades of Retro Sophisticated Backpacks accept Artifacts everlasting "
                         + "food (everlasting porkchop, beef, fish, ...) in their filter slots, keep it there after a reload "
                         + "and eat it before normal food. It is not used up. Should match on client and server.");
+        boolean reforgedBlocks = cfg.getBoolean("tinkersReforgedBlockModels", "fixes", true,
+                "Client: the kovar, lavium and qivium blocks of Tinkers' Reforged get their real textures. "
+                        + "Without it they are purple-black, because the mod's own blockstate files are broken.");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {
@@ -79,11 +151,40 @@ public class PackFixes {
                 LOG.error("Dynamic Trees thick ring fix failed to start", t);
             }
         }
+        if (reforgedBlocks && event.getSide().isClient() && Loader.isModLoaded("tinkers_reforged")) {
+            try {
+                // by name, so the server never loads client-only classes
+                MinecraftForge.EVENT_BUS.register(Class.forName("packfixes.ReforgedBlocksFix").newInstance());
+            } catch (Throwable t) {
+                LOG.error("Tinkers' Reforged block model fix failed to start", t);
+            }
+        }
+        MinecraftForge.EVENT_BUS.register(new DigWatch());
+        MinecraftForge.EVENT_BUS.register(new Explosions());
+        if (Loader.isModLoaded("veinminer")) {
+            VeinMinerTicks.enabled = veinMiner;
+            MinecraftForge.EVENT_BUS.register(new VeinMinerTicks());
+        }
         if (event.getSide().isClient()) MinecraftForge.EVENT_BUS.register(new WorldLeakFix());
         if (TreeLuck.enabled) MinecraftForge.EVENT_BUS.register(new TreeLuck());
         if (axes && Loader.isModLoaded("treechopper")) {
             MinecraftForge.EVENT_BUS.register(new AxeSpeedFix());
             LOG.info("Vanilla axe speed fix enabled");
         }
+    }
+
+    @Mod.EventHandler
+    public void serverAboutToStart(FMLServerAboutToStartEvent event) {
+        if (event.getSide().isServer()) ClassWarmup.load();
+    }
+
+    @Mod.EventHandler
+    public void serverStarted(FMLServerStartedEvent event) {
+        if (event.getSide().isServer()) ClassWarmup.started();
+    }
+
+    @Mod.EventHandler
+    public void loadComplete(FMLLoadCompleteEvent event) {
+        RecipeCache.gameLoaded();
     }
 }

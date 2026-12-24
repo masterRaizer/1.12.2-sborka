@@ -1,0 +1,41 @@
+import net.minecraft.server.MinecraftServer;import net.minecraft.world.*;import net.minecraft.item.*;import net.minecraft.nbt.*;import net.minecraft.util.*;
+import net.minecraft.entity.player.*;import net.minecraft.server.management.*;import net.minecraft.advancements.*;import net.minecraft.advancements.critereon.*;
+import net.minecraft.inventory.*;import net.minecraft.network.*;import java.io.*;import java.util.*;import java.lang.reflect.*;
+// equality: pre-check never rejects what the vanilla test accepts; same advancements granted with the fix on and off
+public class T implements Runnable{
+ public void run(){final MinecraftServer s=net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance();
+  s.func_152344_a(new Runnable(){public void run(){try(PrintWriter o=new PrintWriter(new FileWriter("/work/ag/out.txt"))){try{go(s,o);}catch(Throwable t){t.printStackTrace(o);}o.println("END");}catch(IOException e){}}});}
+ static float ds(EntityPlayerMP p,net.minecraft.block.state.IBlockState b,net.minecraft.util.math.BlockPos c)throws Exception{return (Float)EntityPlayer.class.getMethod("getDigSpeed",net.minecraft.block.state.IBlockState.class,net.minecraft.util.math.BlockPos.class).invoke(p,b,c);}
+ static EntityPlayerMP player(MinecraftServer s,WorldServer w,String name)throws Exception{
+  EntityPlayerMP p=new EntityPlayerMP(s,w,new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes(name.getBytes()),name),new PlayerInteractionManager(w));
+  NetworkManager nm=new NetworkManager(EnumPacketDirection.SERVERBOUND){public void func_179290_a(Packet x){}};Field f=NetworkManager.class.getDeclaredField("field_150746_k");f.setAccessible(true);f.set(nm,Class.forName("io.netty.channel.local.LocalChannel",true,T.class.getClassLoader()).newInstance());new NetHandlerPlayServer(s,nm,p);return p;}
+ static Set<String> done(MinecraftServer s,EntityPlayerMP p){Set<String> r=new TreeSet<String>();for(Object a:s.func_191949_aK().func_192780_b())if(p.func_192039_O().func_192747_a((Advancement)a).func_192105_a())r.add(((Advancement)a).func_192067_g().toString());return r;}
+ static void go(MinecraftServer s,PrintWriter o)throws Exception{
+  WorldServer w=s.func_71218_a(0);Class C=Class.forName("packfixes.AdvancementCheck");Field en=C.getField("enabled");
+  List<ItemStack> all=new ArrayList<ItemStack>();
+  for(Object r:net.minecraft.item.crafting.CraftingManager.field_193380_a){try{for(Object g:((net.minecraft.item.crafting.IRecipe)r).func_192400_c()){ItemStack[] m=(ItemStack[])net.minecraft.item.crafting.Ingredient.class.getMethod("func_193365_a").invoke(g);for(ItemStack x:m)if(!x.func_190926_b()){x=x.func_77946_l();if(x.func_77952_i()==32767)x.func_77964_b(0);all.add(x);}}ItemStack x=((net.minecraft.item.crafting.IRecipe)r).func_77571_b();if(!x.func_190926_b())all.add(x.func_77946_l());}catch(Throwable t){}}
+  Map<String,ItemStack> uq=new LinkedHashMap<String,ItemStack>();for(ItemStack x:all)uq.put(Item.func_150891_b(x.func_77973_b())+"@"+x.func_77952_i()+x.func_77978_p(),x);all=new ArrayList<ItemStack>(uq.values());
+  EntityPlayerMP[] p={player(s,w,"EqOn"),player(s,w,"EqOff")};
+  Object tr=CriteriaTriggers.field_192125_e;Map mp=null;for(Field q:tr.getClass().getDeclaredFields())if(Map.class.isAssignableFrom(q.getType())){q.setAccessible(true);mp=(Map)q.get(tr);}
+  Object L=mp.get(p[0].func_192039_O());Set ls=null;for(Field z:L.getClass().getDeclaredFields()){z.setAccessible(true);if(z.get(L) instanceof Set)ls=(Set)z.get(L);}
+  o.println("items "+all.size()+" criteria "+ls.size());
+  Object chk=C.newInstance();Method b=C.getMethod("candidates",Collection.class,InventoryPlayer.class),h=C.getMethod("hopeless",ICriterionInstance.class);
+  Random rnd=new Random(7);long pass=0,rej=0,yes=0,bad=0;int R=200;
+  for(int k=0;k<R;k++){InventoryPlayer in=p[0].field_71071_by;in.func_174888_l();int n=k<100?1+rnd.nextInt(41):41;for(int i=0;i<n;i++){ItemStack x=all.get(rnd.nextInt(all.size())).func_77946_l();x.func_190920_e(1+rnd.nextInt(Math.max(1,x.func_77976_d())));in.func_70299_a(i,x);}
+   Set cand=Collections.newSetFromMap(new IdentityHashMap());for(Iterator it=(Iterator)b.invoke(chk,ls,in);it.hasNext();)cand.add(it.next());for(Object l:ls){InventoryChangeTrigger.Instance c=(InventoryChangeTrigger.Instance)((ICriterionTrigger.Listener)l).func_192158_a();boolean no=!cand.contains(l)||(Boolean)h.invoke(chk,c),v=c.func_192265_a(in);if(no)rej++;else pass++;if(v)yes++;if(no&&v)bad++;}}
+  o.printf("inventories %d: skipped %d, sent to vanilla test %d, vanilla says yes %d, WRONGLY SKIPPED %d%n",R,rej,pass,yes,bad);o.flush();p[0].field_71071_by.func_174888_l();
+  Field de=Class.forName("packfixes.PerfFixes").getField("draconicBreakSpeed");EntityPlayerMP q0=p[0];
+  net.minecraft.block.state.IBlockState nr=net.minecraft.init.Blocks.field_150424_aL.func_176223_P();net.minecraft.util.math.BlockPos bp=new net.minecraft.util.math.BlockPos(0,3,0);
+  ItemStack hm=null;NBTTagCompound pn=CompressedStreamTools.func_74796_a(new FileInputStream("/work/srv/world/playerdata/PLAYER-UUID.dat"));NBTTagList il=pn.func_150295_c("Inventory",10);for(int i=0;i<il.func_74745_c();i++)if(il.func_150305_b(i).func_74771_c("Slot")==1)hm=new ItemStack(il.func_150305_b(i));
+  Class DF=Class.forName("com.brandon3055.draconicevolution.DEFeatures");
+  for(int a=0;a<4;a++)for(int g=0;g<2;g++)for(int wt=0;wt<2;wt++){InventoryPlayer in=q0.field_71071_by;in.func_174888_l();in.field_70461_c=0;in.func_70299_a(0,hm.func_77946_l());
+   if((a&1)!=0)in.field_70460_b.set(3,new ItemStack((Item)DF.getField("draconicHelm").get(null)));if((a&2)!=0)in.field_70460_b.set(2,new ItemStack((Item)DF.getField("draconicChest").get(null)));
+   q0.func_70107_b(0.5,wt==1?100:150,0.5);w.func_175656_a(new net.minecraft.util.math.BlockPos(0,100,0),(wt==1?net.minecraft.init.Blocks.field_150355_j:net.minecraft.init.Blocks.field_150350_a).func_176223_P());w.func_175656_a(new net.minecraft.util.math.BlockPos(0,101,0),(wt==1?net.minecraft.init.Blocks.field_150355_j:net.minecraft.init.Blocks.field_150350_a).func_176223_P());
+   q0.field_70122_E=g==1;de.setBoolean(null,true);float f1=ds(q0,nr,bp);de.setBoolean(null,false);float f2=ds(q0,nr,bp);de.setBoolean(null,true);o.println("digspeed helm="+(a&1)+" chest="+(a>>1)+" ground="+g+" water="+wt+": fix "+f1+" stock "+f2+(f1==f2?" same":" DIFFERENT"));}
+  w.func_175698_g(new net.minecraft.util.math.BlockPos(0,100,0));w.func_175698_g(new net.minecraft.util.math.BlockPos(0,101,0));q0.field_71071_by.func_174888_l();
+  double[] ms=new double[2];
+  for(int k=0;k<2;k++){en.setBoolean(null,k==0);Random q=new Random(11);long a=System.nanoTime();for(int i=0;i<150;i++){p[k].field_71071_by.func_70299_a(q.nextInt(36),all.get(q.nextInt(all.size())).func_77946_l());CriteriaTriggers.field_192125_e.func_192208_a(p[k],p[k].field_71071_by);}ms[k]=(System.nanoTime()-a)/1e6;}
+  en.setBoolean(null,true);Set<String> A=done(s,p[0]),B=done(s,p[1]);
+  o.printf("granted with fix %d (%.0f ms), without %d (%.0f ms), equal %b%n",A.size(),ms[0],B.size(),ms[1],A.equals(B));
+  if(!A.equals(B)){Set<String> d=new TreeSet<String>(A);d.removeAll(B);Set<String> e=new TreeSet<String>(B);e.removeAll(A);o.println("only fix "+d+" only vanilla "+e);}
+ }}

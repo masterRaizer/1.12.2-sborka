@@ -13,7 +13,10 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
     public List<String> getMixinConfigs() {
         return Arrays.asList("mixins.packfixes.json", "mixins.packfixes.corpse.json", "mixins.packfixes.radenchants.json",
                 "mixins.packfixes.vanilla.json", "mixins.packfixes.backpack.json",
-                "mixins.packfixes.treechopper.json", "mixins.packfixes.dynamictrees.json");
+                "mixins.packfixes.treechopper.json", "mixins.packfixes.dynamictrees.json",
+                "mixins.packfixes.draconic.json", "mixins.packfixes.randomtp.json",
+                "mixins.packfixes.ftbquests.json", "mixins.packfixes.veinminer.json", "mixins.packfixes.overdrive.json",
+                "mixins.packfixes.taiga.json", "mixins.packfixes.envcreepers.json", "mixins.packfixes.clumps.json");
     }
 
     @Override
@@ -24,6 +27,14 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
         if ("mixins.packfixes.backpack.json".equals(mixinConfig)) return Loader.isModLoaded("retro_sophisticated_backpacks");
         if ("mixins.packfixes.treechopper.json".equals(mixinConfig)) return Loader.isModLoaded("treechopper");
         if ("mixins.packfixes.dynamictrees.json".equals(mixinConfig)) return Loader.isModLoaded("dynamictrees");
+        if ("mixins.packfixes.draconic.json".equals(mixinConfig)) return Loader.isModLoaded("draconicevolution");
+        if ("mixins.packfixes.randomtp.json".equals(mixinConfig)) return Loader.isModLoaded("randomtp");
+        if ("mixins.packfixes.ftbquests.json".equals(mixinConfig)) return Loader.isModLoaded("ftbquests");
+        if ("mixins.packfixes.veinminer.json".equals(mixinConfig)) return Loader.isModLoaded("veinminer");
+        if ("mixins.packfixes.envcreepers.json".equals(mixinConfig)) return Loader.isModLoaded("environmentalcreepers");
+        if ("mixins.packfixes.taiga.json".equals(mixinConfig)) return Loader.isModLoaded("taiga");
+        if ("mixins.packfixes.clumps.json".equals(mixinConfig)) return Loader.isModLoaded("clumps");
+        if ("mixins.packfixes.overdrive.json".equals(mixinConfig)) return Loader.isModLoaded("tinkersoverdrive");
         return Loader.isModLoaded("ic2");
     }
 }
