@@ -13,7 +13,7 @@ import org.apache.logging.log4j.Logger;
     dependencies = "required-after:retro_sophisticated_backpacks;required-after:mixinbooter;after:draconicevolution;after:dynamictrees;after:treechopper;after:effortlessbuilding;after:jei")
 public class BackpackPlus {
     public static final String ID = "backpackplus";
-    public static final String VERSION = "0.2.0";
+    public static final String VERSION = "0.3.0";
     public static final Logger LOG = LogManager.getLogger(ID);
 
     @Mod.EventHandler
@@ -25,6 +25,7 @@ public class BackpackPlus {
         Net.register();
         if (event.getSide().isClient()) {
             MinecraftForge.EVENT_BUS.register(new backpackplus.client.GoalHud());
+            MinecraftForge.EVENT_BUS.register(new backpackplus.client.MachineHint());
         }
     }
 

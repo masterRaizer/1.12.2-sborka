@@ -156,6 +156,13 @@ public class ClientCheck {
             open(0);
             at(5, () -> tab(3));
             at(60 * w, () -> { shot("a1-вкладка"); autoState(); });
+            if (System.getenv("BPLIST") != null) {
+                at(5, () -> { orders(); this.asked = 0; this.wait(0); });
+                if (System.getenv("BPBOTH") == null) {
+                    at(20, () -> { log("готово"); this.mc.shutdown(); });
+                    return;
+                }
+            }
             at(2, () -> click("bp_auto_search", 1));
             at(20, () -> type("hopper"));
             at(60 * w, () -> { shot("a2-поиск"); });
@@ -192,6 +199,53 @@ public class ClientCheck {
             at(60 * w, () -> { shot("b3-кожаный"); });
             at(2, () -> key("Escape"));
             at(20, () -> { log("готово"); this.mc.shutdown(); });
+        }
+
+        private final java.util.List<ItemStack> orders = new java.util.ArrayList<>();
+        private int asked, version;
+        private long since;
+
+        private void orders() {
+            for (String one : System.getenv("BPLIST").split(",")) {
+                if (one.startsWith("random:")) {
+                    java.util.List<ItemStack> all = new java.util.ArrayList<>();
+                    net.minecraft.item.crafting.CraftingManager.REGISTRY.forEach(r -> { if (!r.getRecipeOutput().isEmpty() && !r.isDynamic()) all.add(r.getRecipeOutput()); });
+                    java.util.Collections.shuffle(all, new java.util.Random(7));
+                    for (ItemStack st : all.subList(0, Integer.parseInt(one.substring(7)))) { ItemStack c = st.copy(); c.setCount(1); this.orders.add(c); }
+                } else {
+                    String[] id = one.split("@");
+                    this.orders.add(new ItemStack(Item.getByNameOrId(id[0]), 1, id.length > 1 ? Integer.parseInt(id[1]) : 0));
+                }
+            }
+        }
+
+        /** Asks for the orders one after another and writes down what the goal would name. */
+        private void wait(int ticks) {
+            backpackplus.auto.Net.Reply v = backpackplus.auto.AutoClient.view;
+            if (this.asked > 0) {
+                ItemStack now = this.orders.get(this.asked - 1);
+                if (ticks < 110 && (backpackplus.auto.AutoClient.version == this.version || !backpackplus.auto.Net.same(v.target, now) || v.state == 1)) {
+                    this.steps.addFirst(new Object[] {1, (Body) () -> this.wait(ticks + 1)});
+                    return;
+                }
+                if (ticks >= 110) log("НЕТ ОТВЕТА " + now.getTagCompound() + " пришло " + v.target + v.target.getTagCompound() + " состояние " + v.state + " новое " + (backpackplus.auto.AutoClient.version != this.version));
+                StringBuilder b = new StringBuilder("ЗАКАЗ " + now.getItem().getRegistryName() + "@" + now.getMetadata() + " мс " + (System.nanoTime() - this.since) / 1000000 + " тиков " + ticks + (v.rough ? " неполный" : "") + " добыть:");
+                for (backpackplus.auto.Net.Line l : v.missing) b.append(" ").append(l.have).append("/").append(l.have + l.count).append(" ").append(name(l.stack)).append(backpackplus.client.MachineProbe.of(l.stack).isEmpty() ? "" : "!М").append(";");
+                b.append(" машины:");
+                for (backpackplus.auto.Net.Line l : v.steps) if (l.kind == 2) b.append(" ").append(l.count).append(" ").append(name(l.stack)).append(";");
+                log(b.toString());
+            }
+            if (this.asked < this.orders.size()) {
+                this.version = backpackplus.auto.AutoClient.version;
+                this.since = System.nanoTime();
+                backpackplus.auto.Net.ask(v.slot, 0, this.orders.get(this.asked++), 1, -1);
+                this.steps.addFirst(new Object[] {1, (Body) () -> this.wait(0)});
+            }
+        }
+
+        private static String name(ItemStack s) {
+            net.minecraftforge.fluids.Fluid f = backpackplus.auto.Net.fluidOf(s);
+            return f != null ? "жидкость " + f.getName() : s.getItem().getRegistryName() + "@" + s.getMetadata() + "(" + s.getDisplayName() + ")";
         }
 
         private void bagCount(Item item) {

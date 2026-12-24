@@ -10,6 +10,7 @@ import com.cleanroommc.modularui.screen.RichTooltip;
 import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
 import com.cleanroommc.modularui.theme.WidgetThemeEntry;
 import com.cleanroommc.modularui.widget.Widget;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -20,6 +21,8 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 
 /** Body of the autocrafter tab: the list of items to choose from, or the chosen item with its plan. */
 final class AutoWidget extends Widget<AutoWidget> implements Interactable {
@@ -154,7 +157,7 @@ final class AutoWidget extends Widget<AutoWidget> implements Interactable {
     }
 
     private boolean isMine(Net.Reply reply) {
-        return reply.slot == this.slot && reply.count == this.count && ItemStack.areItemStacksEqual(reply.target, this.picked);
+        return reply.slot == this.slot && reply.count == this.count && Net.same(reply.target, this.picked);
     }
 
     private static List<Row> rows(Net.Reply reply) {
@@ -230,6 +233,36 @@ final class AutoWidget extends Widget<AutoWidget> implements Interactable {
         GuiDraw.drawItem(stack, x, y, 16, 16, 100);
         GlStateManager.disableLighting();
         GlStateManager.disableDepth();
+    }
+
+    static String name(ItemStack stack) {
+        Fluid fluid = Net.fluidOf(stack);
+        return fluid == null ? stack.getDisplayName() : fluid.getLocalizedName(new FluidStack(fluid, Fluid.BUCKET_VOLUME));
+    }
+
+    /** An item or a fluid of a list. */
+    static void line(ItemStack stack, int x, int y) {
+        Fluid fluid = Net.fluidOf(stack);
+        if (fluid == null) {
+            item(stack, x, y);
+        } else {
+            GlStateManager.color(1, 1, 1, 1);
+            GuiDraw.drawFluidTexture(new FluidStack(fluid, Fluid.BUCKET_VOLUME), x, y, 16, 16, 0);
+        }
+    }
+
+    private static String amount(Net.Line line) {
+        return Net.fluidOf(line.stack) == null ? "× " + line.count : buckets(line.count) + " " + I18n.format("backpackplus.auto.buckets");
+    }
+
+    /** How many are there and how many are needed. */
+    static String progress(Net.Line line) {
+        long need = line.have + line.count;
+        return Net.fluidOf(line.stack) == null ? line.have + " / " + need : buckets(line.have) + " / " + buckets(need) + " " + I18n.format("backpackplus.auto.buckets");
+    }
+
+    private static String buckets(long amount) {
+        return new DecimalFormat("0.##").format(amount / 1000.0);
     }
 
     private boolean over(int x, int y, int w, int h) {
@@ -344,7 +377,7 @@ final class AutoWidget extends Widget<AutoWidget> implements Interactable {
             status = I18n.format("backpackplus.auto.result." + reply.result);
             color = reply.result == Net.DONE ? GOOD : BAD;
         } else {
-            status = I18n.format(reply.enough ? "backpackplus.auto.enough" : reply.rough ? "backpackplus.auto.rough" : "backpackplus.auto.short");
+            status = I18n.format(reply.enough ? "backpackplus.auto.enough" : reply.missing.isEmpty() ? "backpackplus.auto.machines" : reply.rough ? "backpackplus.auto.rough" : "backpackplus.auto.short");
             color = reply.enough ? GOOD : BAD;
         }
         font.drawString(trim(font, status, w), 0, y, color);
@@ -396,16 +429,19 @@ final class AutoWidget extends Widget<AutoWidget> implements Interactable {
             }
             Net.Line line = row.line;
             boolean missing = i <= AutoClient.view.missing.size() && !AutoClient.view.missing.isEmpty();
-            String machine = missing ? MachineHint.of(line.stack) : "";
+            String machine = missing || line.kind == Net.MACHINE ? MachineHint.of(line.stack) : "";
             Gui.drawRect(0, y, w, y + ROW - 1, 0x30000000);
-            item(line.stack, 1, y + 1);
-            font.drawString(trim(font, line.stack.getDisplayName(), w - 20), 19, y + 1, TEXT);
-            String note = "× " + line.count + (missing ? machine.isEmpty() ? "" : ", " + I18n.format("backpackplus.auto.machine")
-                : line.smelt ? ", " + I18n.format("backpackplus.auto.smelt") : "");
-            if (font.getStringWidth(note) > w - 20 && !machine.isEmpty()) note = "× " + line.count + ", " + I18n.format("backpackplus.auto.machine.short");
+            line(line.stack, 1, y + 1);
+            font.drawString(trim(font, name(line.stack), w - 20), 19, y + 1, TEXT);
+            String note = missing ? progress(line) : line.kind == Net.TABLE ? amount(line) : amount(line) + ", "
+                + (machine.isEmpty() ? I18n.format(line.kind == Net.MACHINE ? "backpackplus.auto.machine" : "backpackplus.auto.smelt") : machine);
             font.drawString(trim(font, note, w - 20), 19, y + 10, missing ? BAD : HINT);
             out.add(new Hit(0, y, w, ROW - 1, null, tip -> {
-                tip.addFromItem(line.stack);
+                if (Net.fluidOf(line.stack) == null) {
+                    tip.addFromItem(line.stack);
+                } else {
+                    tip.addLine(IKey.str(name(line.stack)));
+                }
                 if (!machine.isEmpty()) {
                     tip.addLine(IKey.str(I18n.format("backpackplus.auto.machine.tip", machine)));
                 }

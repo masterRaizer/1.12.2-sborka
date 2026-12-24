@@ -43,12 +43,16 @@ final class Plan {
     int choice, choices;
     final List<Step> steps = new ArrayList<>();
     final Int2LongLinkedOpenHashMap missing = new Int2LongLinkedOpenHashMap();
+    /** How much of a missing item is already there. */
+    final Int2LongLinkedOpenHashMap have = new Int2LongLinkedOpenHashMap();
+    /** Some step needs a machine, so the backpack alone cannot finish the order. */
+    boolean machines;
     final Int2LongLinkedOpenHashMap fuel = new Int2LongLinkedOpenHashMap();
     long smelts;
     /** The search was cut short, a cheaper way may exist. */
     boolean rough;
 
     boolean enough() {
-        return this.missing.isEmpty() && this.recipe != null;
+        return this.missing.isEmpty() && !this.machines && this.recipe != null;
     }
 }

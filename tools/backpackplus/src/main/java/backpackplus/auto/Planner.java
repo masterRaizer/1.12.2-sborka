@@ -7,12 +7,14 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import net.minecraftforge.fluids.Fluid;
 
 /** Finds a chain of crafts for an order. Works on numbers only, so it runs outside the server thread. */
 final class Planner {
     private static final int MAX_DEPTH = 40, MAX_WAYS = 24;
 
     private final Book book;
+    private final Ways ways;
     private final Stock stock;
     private final long deadline;
     private int budget = 400_000;
@@ -24,12 +26,20 @@ final class Planner {
     private final LongArrayList undoCounts = new LongArrayList();
     private final List<Plan.Step> steps = new ArrayList<>();
     private final Int2LongOpenHashMap missing = new Int2LongOpenHashMap();
+    /** Millibuckets taken from stored buckets, by fluid. */
+    private final Int2LongOpenHashMap poured = new Int2LongOpenHashMap();
     private final IntOpenHashSet path = new IntOpenHashSet();
     /** Items that can be made from the present materials if amounts are ignored. */
     private final boolean[] reachable;
 
     Planner(Book book, Stock stock, long deadline) {
+        this(book, book.ways(), stock, deadline);
+    }
+
+    Planner(Book book, Ways ways, Stock stock, long deadline) {
         this.book = book;
+        this.ways = ways;
+        ways.settle();
         this.stock = stock;
         this.deadline = deadline;
         this.have = new Int2LongOpenHashMap(stock.counts);
@@ -43,11 +53,12 @@ final class Planner {
         plan.count = count;
         plan.choices = all.length;
         plan.choice = choice;
+        this.path.add(target);
         if (all.length == 0) {
-            plan.missing.put(target, count);
+            this.goal(null, target, count);
+            this.write(plan);
             return plan;
         }
-        this.path.add(target);
         int found = -1;
         if (choice >= 0 && choice < all.length) {
             if (this.attempt(all[choice], crafts(all[choice], count))) {
@@ -66,19 +77,42 @@ final class Planner {
             found = plan.choice >= 0 ? plan.choice : this.closest(all, target, count);
             // a fresh limit for the list of missing things
             this.budget = Math.max(this.budget, 100_000);
-            this.craft(all[found], crafts(all[found], count), 0, false);
+            this.goal(all[found], target, count);
         }
         plan.recipe = all[found];
         plan.choice = plan.choice < 0 ? -1 - found : found;
+        this.write(plan);
+        return plan;
+    }
+
+    /** Writes down what is missing for an order that cannot be crafted now. */
+    private void goal(Book.Recipe table, int target, long count) {
+        if (table == null || this.leadsBack(table, target)) {
+            // an ingot from its own dust is no advice, a machine may make it from other things
+            table = this.wayDown(target, count);
+        }
+        if (table == null) {
+            this.missing.addTo(target, count);
+        } else {
+            this.craft(table, crafts(table, count), 0, false);
+        }
+    }
+
+    private void write(Plan plan) {
         plan.steps.addAll(this.steps);
         this.missing.int2LongEntrySet().stream().sorted((a, b) -> Long.compare(b.getLongValue(), a.getLongValue()))
             .forEach(e -> plan.missing.put(e.getIntKey(), e.getLongValue()));
         this.fuel(plan);
+        for (int id : plan.missing.keySet().toIntArray()) {
+            long there = this.stock.counts.get(id) - this.have.get(id) + plan.fuel.get(id) + this.poured.get(id);
+            if (there > 0) {
+                plan.have.put(id, there);
+            }
+        }
         plan.rough = this.rough;
-        return plan;
     }
 
-    private static long crafts(Book.Recipe r, long count) {
+    static long crafts(Book.Recipe r, long count) {
         return (count + r.outCount - 1) / r.outCount;
     }
 
@@ -93,11 +127,11 @@ final class Planner {
 
     /** The way to follow when there is not enough; null = the item itself has to be found. */
     private Book.Recipe wayDown(int id, long items) {
-        for (Book.Recipe r : byPrice(this.book.recipesFor(id), items)) {
-            // when the item is cheaper to find than to craft there is no way down
-            if (id < this.book.best.length && this.book.best[id] == null) {
-                break;
-            }
+        // when the item is cheaper to find than to craft there is no way down
+        if (this.ways.best(id) == null) {
+            return null;
+        }
+        for (Book.Recipe r : this.ways.recipesFor(id, items)) {
             if (!r.bad && !this.leadsBack(r, id)) {
                 return r;
             }
@@ -111,7 +145,7 @@ final class Planner {
         IntArrayList todo = new IntArrayList();
         for (Book.Recipe r = from; r != null; ) {
             for (int part : r.parts) {
-                int next = this.cheapest(part);
+                int next = this.ways.cheapest(part);
                 if (next == id || this.path.contains(next)) {
                     return true;
                 }
@@ -122,7 +156,7 @@ final class Planner {
             r = null;
             while (r == null && !todo.isEmpty()) {
                 int next = todo.removeInt(todo.size() - 1);
-                r = next < this.book.best.length ? this.book.best[next] : null;
+                r = this.ways.best(next);
             }
         }
         return false;
@@ -136,7 +170,7 @@ final class Planner {
             float price = 0;
             for (int p = 0; p < all[i].parts.length; p++) {
                 if (!this.partReachable(all[i].parts[p])) {
-                    price += this.price(this.cheapest(all[i].parts[p])) * all[i].amounts[p];
+                    price += this.ways.price(this.ways.cheapest(all[i].parts[p])) * all[i].amounts[p];
                 }
             }
             price = price * crafts(all[i], count) + 0.001F * all[i].priceFor(count);
@@ -154,7 +188,9 @@ final class Planner {
 
     private void fuel(Plan plan) {
         for (Plan.Step step : plan.steps) {
-            if (step.recipe.recipe == null) {
+            if (step.recipe.machine) {
+                plan.machines = true;
+            } else if (step.recipe.recipe == null) {
                 plan.smelts += step.crafts;
             }
         }
@@ -200,7 +236,7 @@ final class Planner {
         for (Plan.Taken t : taken) {
             for (int i = 0; i < t.ids.size(); i++) {
                 int id = t.ids.getInt(i);
-                int rest = this.stock.left[id];
+                int rest = id < this.stock.left.length ? this.stock.left[id] : -1;
                 if (rest >= 0 && this.stock.uses[id] == 0 && !r.eatsTools) {
                     this.change(rest, t.counts.getLong(i));
                 }
@@ -217,7 +253,7 @@ final class Planner {
                 return false;
             }
         }
-        int[] listed = this.book.ingredients.get(part);
+        int[] listed = this.ways.part(part);
         IntArrayList extra = this.stock.extra.get(part);
         long need = amount * crafts;
         // 1. what is already there, the cheapest first
@@ -275,7 +311,11 @@ final class Planner {
             return false;
         }
         // 3. not enough: go down the cheapest way to the raw materials
-        int id = this.cheapest(part);
+        int id = this.ways.cheapest(part);
+        need = this.pour(id, need, into);
+        if (need <= 0) {
+            return true;
+        }
         int uses = whole ? 0 : this.stock.uses[id];
         long items = uses == 0 ? need : uses == Book.ENDLESS ? amount : Math.max(amount, (need + uses - 1) / uses);
         Book.Recipe r = this.wayDown(id, items);
@@ -296,6 +336,21 @@ final class Planner {
         }
         into.add(id, need);
         return true;
+    }
+
+    /** A fluid for a machine may stand in the backpack in buckets. Returns what is still needed. */
+    private long pour(int fluid, long need, Plan.Taken into) {
+        int bucket = this.ways.buckets.containsKey(fluid) ? this.ways.buckets.get(fluid) : -1;
+        long there = bucket < 0 ? 0 : this.have.get(bucket);
+        if (there <= 0) {
+            return need;
+        }
+        long buckets = Math.min(there, (need + Fluid.BUCKET_VOLUME - 1) / Fluid.BUCKET_VOLUME), used = Math.min(need, buckets * Fluid.BUCKET_VOLUME);
+        this.change(bucket, -buckets);
+        this.change(fluid, buckets * Fluid.BUCKET_VOLUME - used);
+        this.poured.addTo(fluid, used);
+        into.add(fluid, used);
+        return need - used;
     }
 
     /** Returns how many units of the need the stored item covers. */
@@ -410,17 +465,6 @@ final class Planner {
 
     private float price(int id) {
         return id < this.book.cost.length ? this.book.cost[id] : 5;
-    }
-
-    private int cheapest(int part) {
-        int[] listed = this.book.ingredients.get(part);
-        int at = listed[0];
-        for (int id : listed) {
-            if (this.price(id) < this.price(at)) {
-                at = id;
-            }
-        }
-        return at;
     }
 
     private boolean isReachable(int id) {

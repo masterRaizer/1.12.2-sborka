@@ -26,6 +26,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.NonNullList;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.crafting.IShapedRecipe;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.oredict.OreDictionary;
 
 /**
@@ -38,7 +40,7 @@ final class Book {
     /** Uses of a crafting tool that never wears out. */
     static final int ENDLESS = Integer.MAX_VALUE;
 
-    private static final java.util.Set<String> RAW = new java.util.HashSet<>(Arrays.asList("logWood", "treeLeaves", "treeSapling", "stone", "cobblestone",
+    private static final java.util.Set<String> RAW = new java.util.HashSet<>(Arrays.asList("logWood", "treeLeaves", "treeSapling", "cobblestone",
         "sand", "gravel", "dirt", "grass", "obsidian", "netherrack", "endstone", "string", "leather", "feather", "bone", "egg", "slimeball", "gunpowder", "enderpearl"));
 
     static final class Recipe {
@@ -53,6 +55,8 @@ final class Book {
         volatile boolean bad;
         /** Set when the recipe keeps nothing of a tool that other recipes give back. */
         volatile boolean eatsTools;
+        /** Made by a machine: only shows what to get, never carried out here. */
+        boolean machine;
         /** Distinct ingredients and how many of each one craft takes. */
         int[] parts, amounts;
         /** Of one craft, known when the book is ready. */
@@ -117,7 +121,10 @@ final class Book {
     private float[] found = new float[4096];
     /** Ingots, gems and dusts. */
     private boolean[] metal = new boolean[4096];
+    /** Never looked for in machines: ores, vanilla things and what grows or is dug. */
+    private boolean[] raw = new boolean[4096];
     private int scanned;
+    private Ways ways;
 
     private final Iterator<IRecipe> todo;
     private Iterator<Map.Entry<ItemStack, ItemStack>> smelting;
@@ -206,16 +213,21 @@ final class Book {
         }
     }
 
+    private static boolean isOre(ItemStack stack) {
+        for (int name : OreDictionary.getOreIDs(stack)) {
+            if (OreDictionary.getOreName(name).startsWith("ore")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Diamond ore gives diamonds when mined, so the goal must ask for diamonds and not for the ore block. */
     private void oreDrop(ItemStack stack, int id) {
         if (!(stack.getItem() instanceof ItemBlock)) {
             return;
         }
-        boolean ore = false;
-        for (int name : OreDictionary.getOreIDs(stack)) {
-            ore |= OreDictionary.getOreName(name).startsWith("ore");
-        }
-        if (!ore) {
+        if (!isOre(stack)) {
             return;
         }
         try {
@@ -421,6 +433,7 @@ final class Book {
         if (id == this.found.length) {
             this.found = Arrays.copyOf(this.found, id * 2);
             this.metal = Arrays.copyOf(this.metal, id * 2);
+            this.raw = Arrays.copyOf(this.raw, id * 2);
         }
         this.leftover(id);
         ItemStack stack = this.protos[id];
@@ -428,7 +441,7 @@ final class Book {
         boolean vanilla = vanilla(stack), block = stack.getItem() instanceof ItemBlock, substitute = false, raw = false;
         for (int ore : OreDictionary.getOreIDs(stack)) {
             String name = OreDictionary.getOreName(ore);
-            raw |= RAW.contains(name) || name.startsWith("crop") || name.startsWith("ore") && !block;
+            raw |= RAW.contains(name) && (vanilla || !name.equals("string")) || name.startsWith("crop") || name.startsWith("ore") && !block;
             this.metal[id] |= name.startsWith("ingot") || name.startsWith("gem") || name.startsWith("dust") && !name.startsWith("dustTiny");
             // a decorative iron block is not what one looks for when there is no iron
             if (!vanilla && !substitute) {
@@ -437,6 +450,7 @@ final class Book {
                 }
             }
         }
+        this.raw[id] = vanilla || raw || this.natural.contains(id) || this.notNatural.contains(id) || block && isOre(stack);
         if (stack.getItem() == Items.POTIONITEM) {
             // a bucket is the usual way to bring water
             this.found[id] = 20;
@@ -449,6 +463,48 @@ final class Book {
         } else {
             this.found[id] = (stack.isItemStackDamageable() ? 100 : vanilla ? block ? 1 : 2 : block ? 3 : 4) * (substitute ? 30 : 1);
         }
+    }
+
+    /** Learns and prices an item named by a machine recipe. Server thread, after the book is ready. */
+    int price(ItemStack stack, Fluid fluid) {
+        int id = this.intern(stack);
+        while (this.scanned < this.size) {
+            this.scan(this.scanned++);
+        }
+        if (fluid != null) {
+            this.found[id] = 0.01F;
+            this.raw[id] = fluid == FluidRegistry.LAVA || fluid == FluidRegistry.WATER;
+        }
+        return id;
+    }
+
+    /** Prices of the items as they are found, for those that no recipe of the book makes. */
+    float[] prices() {
+        while (this.scanned < this.size) {
+            this.scan(this.scanned++);
+        }
+        return Arrays.copyOf(this.found, this.size);
+    }
+
+    boolean raw(int id) {
+        return this.raw[id];
+    }
+
+    float found(int id) {
+        return this.found[id];
+    }
+
+    /** Without machines. */
+    Ways ways() {
+        if (this.ways == null) {
+            this.ways = new Ways(this);
+        }
+        return this.ways;
+    }
+
+    /** Dug, grown or dropped: the goal stops here even if some recipe makes it out of something cheaper. */
+    boolean plain(int id) {
+        return this.found[id] <= 1.05F && this.raw[id];
     }
 
     private static boolean vanilla(ItemStack stack) {

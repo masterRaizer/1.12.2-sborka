@@ -2,6 +2,8 @@ package backpackplus.client;
 
 import backpackplus.auto.AutoClient;
 import backpackplus.auto.Net;
+import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
@@ -32,7 +34,10 @@ public final class GoalHud {
             return;
         }
         FontRenderer font = mc.fontRenderer;
-        int lines = goal.enough ? 1 : Math.min(LINES, goal.missing.size()), more = goal.enough ? 0 : goal.missing.size() - lines;
+        // raw materials first; when all are there, what the machines still have to make
+        boolean raw = !goal.missing.isEmpty();
+        List<Net.Line> list = raw ? goal.missing : goal.steps.stream().filter(line -> line.kind == Net.MACHINE).collect(Collectors.toList());
+        int lines = goal.enough ? 1 : Math.min(LINES, list.size()), more = goal.enough ? 0 : list.size() - lines;
         int height = 20 + (goal.enough ? 11 : lines * 18) + (more > 0 ? 11 : 0);
         int x = event.getResolution().getScaledWidth() - WIDTH - 2, y = Math.max(2, (event.getResolution().getScaledHeight() - height) / 2);
         GlStateManager.pushMatrix();
@@ -44,13 +49,17 @@ public final class GoalHud {
             font.drawStringWithShadow(I18n.format("backpackplus.auto.enough"), x + 4, y, 0x7CFC7C);
         }
         for (int i = 0; i < lines && !goal.enough; i++, y += 18) {
-            Net.Line line = goal.missing.get(i);
-            item(mc, line.stack, x + 2, y);
-            String count = line.count + " × ";
-            String machine = MachineHint.of(line.stack).isEmpty() ? "" : " ⚙";
+            Net.Line line = list.get(i);
+            if (Net.fluidOf(line.stack) == null) {
+                item(mc, line.stack, x + 2, y);
+            } else {
+                AutoWidget.line(line.stack, x + 2, y);
+            }
+            String count = raw ? AutoWidget.progress(line) + " " : line.count + " × ";
+            String machine = raw ? "" : " ⚙";
             font.drawStringWithShadow(count, x + 21, y + 4, 0xFF9090);
             int at = font.getStringWidth(count);
-            font.drawStringWithShadow(AutoWidget.trim(font, line.stack.getDisplayName(), WIDTH - 24 - at - font.getStringWidth(machine)) + machine, x + 21 + at, y + 4, 0xFFFFFF);
+            font.drawStringWithShadow(AutoWidget.trim(font, AutoWidget.name(line.stack), WIDTH - 24 - at - font.getStringWidth(machine)) + machine, x + 21 + at, y + 4, 0xFFFFFF);
         }
         if (more > 0) {
             font.drawStringWithShadow(I18n.format("backpackplus.auto.more", more), x + 4, y, 0xC0C0C0);

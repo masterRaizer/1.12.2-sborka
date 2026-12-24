@@ -7,6 +7,7 @@ import com.cleanroommc.retrosophisticatedbackpacks.capability.BackpackWrapper;
 import com.cleanroommc.retrosophisticatedbackpacks.capability.upgrade.UpgradeWrapper;
 import com.cleanroommc.retrosophisticatedbackpacks.common.gui.slot.ModularUpgradeSlot;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -32,6 +33,8 @@ public final class AutoServer {
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final ConcurrentLinkedQueue<Runnable> FINISHED = new ConcurrentLinkedQueue<>();
+    /** Kept apart from the sessions: a respawned player is a new one, but the client tells every recipe only once. */
+    private static final Map<UUID, Machines> MACHINES = new HashMap<>();
     private static ExecutorService worker;
     private static Book book;
     private static int bookSource;
@@ -49,7 +52,7 @@ public final class AutoServer {
 
         boolean same(Order o) {
             return o != null && o.bag == this.bag && o.slot == this.slot && o.count == this.count && o.choice == this.choice && o.goal == this.goal
-                && ItemStack.areItemStacksEqual(o.target, this.target);
+                && Net.same(o.target, this.target);
         }
     }
 
@@ -127,6 +130,15 @@ public final class AutoServer {
         }
     }
 
+    static void hints(EntityPlayerMP player, List<Net.Hint> hints) {
+        if (MACHINES.computeIfAbsent(player.getUniqueID(), id -> new Machines()).add(hints)) {
+            Session s = SESSIONS.get(player.getUniqueID());
+            if (s != null) {
+                s.dirty = true;
+            }
+        }
+    }
+
     private static Order order(Session s) {
         ModularUpgradeSlot slot = slot(s.player, s.slot);
         if (slot == null) {
@@ -142,7 +154,7 @@ public final class AutoServer {
                 o.target = s.target;
                 o.count = s.count;
                 o.choice = s.choice;
-                o.goal = ItemStack.areItemStacksEqual(s.target, o.upgrade.goal) && s.count == o.upgrade.count && s.choice == o.upgrade.choice;
+                o.goal = Net.same(s.target, o.upgrade.goal) && s.count == o.upgrade.count && s.choice == o.upgrade.choice;
                 return o;
             }
             return goal(o);
@@ -253,6 +265,8 @@ public final class AutoServer {
         s.last = o;
         s.hash = hash;
         Book now = book;
+        // may teach the book new items, so it goes before the stock
+        Ways ways = MACHINES.computeIfAbsent(s.player.getUniqueID(), id -> new Machines()).ways(now);
         Stock stock = new Stock(now, o.bag);
         int target = now.find(o.target);
         if (target < 0) {
@@ -263,7 +277,7 @@ public final class AutoServer {
         worker().execute(() -> {
             Plan plan = null;
             try {
-                plan = new Planner(now, stock, System.nanoTime() + PLAN_NANOS).plan(target, o.count, o.choice);
+                plan = new Planner(now, ways, stock, System.nanoTime() + PLAN_NANOS).plan(target, o.count, o.choice);
             } catch (Throwable e) {
                 BackpackPlus.LOG.error("Autocrafter could not plan {}", o.target, e);
             }
@@ -334,6 +348,10 @@ public final class AutoServer {
             }
         }
         s.craft = false;
+        if (s.dirty) {
+            // something new is known already, the next plan follows at once
+            return;
+        }
         Net.Reply reply = head(s, o);
         reply.state = Net.PLAN;
         fill(reply, used, plan);
@@ -365,21 +383,22 @@ public final class AutoServer {
                         id = step.taken[i].ids.getInt(0);
                     }
                 }
-                reply.parts.add(new Net.Line(book.protos[id], plan.recipe.amounts[i], false));
+                reply.parts.add(new Net.Line(book.protos[id], plan.recipe.amounts[i], 0, Net.TABLE));
             }
         }
-        plan.missing.int2LongEntrySet().forEach(e -> reply.missing.add(new Net.Line(book.protos[e.getIntKey()], e.getLongValue(), false)));
-        plan.fuel.int2LongEntrySet().forEach(e -> reply.fuel.add(new Net.Line(book.protos[e.getIntKey()], e.getLongValue(), true)));
+        plan.missing.int2LongEntrySet().forEach(e -> reply.missing.add(new Net.Line(book.protos[e.getIntKey()], e.getLongValue(), plan.have.get(e.getIntKey()), Net.TABLE)));
+        plan.fuel.int2LongEntrySet().forEach(e -> reply.fuel.add(new Net.Line(book.protos[e.getIntKey()], e.getLongValue(), 0, Net.TABLE)));
         Map<Long, Long> made = new java.util.LinkedHashMap<>();
         for (Plan.Step step : plan.steps) {
-            made.merge(step.recipe.out * 2L + (step.recipe.recipe == null ? 1 : 0), step.crafts * step.recipe.outCount, Long::sum);
+            made.merge(step.recipe.out * 3L + (step.recipe.machine ? Net.MACHINE : step.recipe.recipe == null ? Net.FURNACE : Net.TABLE), step.crafts * step.recipe.outCount, Long::sum);
         }
-        made.forEach((key, count) -> reply.steps.add(new Net.Line(book.protos[(int) (key / 2)], count, key % 2 == 1)));
+        made.forEach((key, count) -> reply.steps.add(new Net.Line(book.protos[(int) (key / 3)], count, 0, (int) (key % 3))));
     }
 
     @SubscribeEvent
     public void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         SESSIONS.remove(event.player.getUniqueID());
+        MACHINES.remove(event.player.getUniqueID());
     }
 
     /** The server stops; in single player another world may follow. */
@@ -389,6 +408,7 @@ public final class AutoServer {
             worker = null;
         }
         SESSIONS.clear();
+        MACHINES.clear();
         FINISHED.clear();
         book = null;
         bookWanted = false;
