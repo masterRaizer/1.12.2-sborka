@@ -1,0 +1,8 @@
+{
+  "package": "joinguard.mixin",
+  "required": true,
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": ["BossBarMixin"],
+  "injectors": {"defaultRequire": 1}
+}

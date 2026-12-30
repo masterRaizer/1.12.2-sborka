@@ -1,0 +1,1 @@
+package net.minecraft.server; public class MinecraftServer { public boolean func_152345_ab() { return true; } public com.google.common.util.concurrent.ListenableFuture<Object> func_152344_a(Runnable r) { return null; } }
