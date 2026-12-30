@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.10",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.11",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -154,6 +154,21 @@ public class PackFixes {
         FoliaathFix.enabled = cfg.getBoolean("babyFoliaathClientFood", "fixes", true,
                 "Client: the baby foliaath of Mowzie's Mobs no longer fails to appear on the client (its constructor reads "
                         + "loot tables, which only the server has).");
+        LogFixes.conduitPlacement = cfg.getBoolean("conduitPlacement", "fixes", true,
+                "Server: a placed Ender IO conduit is sent to the players before its contents. Without it the first contents "
+                        + "are lost (\"invalid update packet for null tile entity\" in the client log).");
+        LogFixes.tinkersModelPath = cfg.getBoolean("tinkersModelPath", "fixes", true,
+                "Client: VintageFix no longer looks for Tinkers and Construct's Armory models in a place where they never are "
+                        + "(\"Could not load multimodel\" in the log although the tool is drawn correctly).");
+        LogFixes.kilnRecipes = cfg.getBoolean("kilnRecipesRepeatedNames", "fixes", true,
+                "Client and server: Atum's kiln also bakes items whose name is the same in two mods (leaves of Forestry and "
+                        + "Extra Trees). Atum gave a recipe to only one of them.");
+        LogFixes.machineFurnaceRecipes = cfg.getBoolean("machineFurnaceRepeatedNames", "fixes", true,
+                "Client and server: machines of Modular Machinery that smelt like a furnace also smelt items whose name is the "
+                        + "same in two mods.");
+        LogFixes.arsenalMaterials = cfg.getBoolean("arsenalMaterials", "fixes", true,
+                "Client and server: Tinkers' Arsenal no longer reports materials of other mods as missing in its config. "
+                        + "The materials themselves were never affected.");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {

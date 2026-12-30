@@ -20,7 +20,9 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
                 "mixins.packfixes.taiga.json", "mixins.packfixes.envcreepers.json", "mixins.packfixes.clumps.json",
                 "mixins.packfixes.quarkroots.json",
                 "mixins.packfixes.melting.json", "mixins.packfixes.radclasses.json",
-                "mixins.packfixes.mineshafts.json");
+                "mixins.packfixes.mineshafts.json",
+                "mixins.packfixes.enderio.json", "mixins.packfixes.vintagefix.json", "mixins.packfixes.atum.json",
+                "mixins.packfixes.modularmachinery.json", "mixins.packfixes.arsenal.json");
     }
 
     @Override
@@ -44,6 +46,11 @@ public class PackFixesMixinLoader implements ILateMixinLoader {
         if ("mixins.packfixes.taiga.json".equals(mixinConfig)) return Loader.isModLoaded("taiga");
         if ("mixins.packfixes.clumps.json".equals(mixinConfig)) return Loader.isModLoaded("clumps");
         if ("mixins.packfixes.overdrive.json".equals(mixinConfig)) return Loader.isModLoaded("tinkersoverdrive");
+        if ("mixins.packfixes.enderio.json".equals(mixinConfig)) return Loader.isModLoaded("enderioconduits");
+        if ("mixins.packfixes.vintagefix.json".equals(mixinConfig)) return Loader.isModLoaded("vintagefix");
+        if ("mixins.packfixes.atum.json".equals(mixinConfig)) return Loader.isModLoaded("atum");
+        if ("mixins.packfixes.modularmachinery.json".equals(mixinConfig)) return Loader.isModLoaded("modularmachinery");
+        if ("mixins.packfixes.arsenal.json".equals(mixinConfig)) return Loader.isModLoaded("tinkersarsenal");
         return Loader.isModLoaded("ic2");
     }
 }
