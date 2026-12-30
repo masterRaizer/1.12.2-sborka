@@ -1,0 +1,197 @@
+package pfcheck;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraft.client.renderer.block.model.*;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.*;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.*;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.*;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.filter.AbstractFilter;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Client11 {
+    static final Logger LOG = Check11.LOG;
+    static final AtomicInteger NULLTE = new AtomicInteger(), MODEL = new AtomicInteger();
+    int menu, t, phase;
+    boolean started, haveSwitch;
+    List<BlockPos> placed = new ArrayList<>();
+
+    public Client11() {
+        LoggerContext ctx = (LoggerContext) LogManager.getContext(false);
+        ctx.getConfiguration().getRootLogger().addFilter(new AbstractFilter() {
+            @Override public Result filter(LogEvent ev) {
+                String m = ev.getMessage().getFormattedMessage();
+                if (m.contains("null tile entity")) NULLTE.incrementAndGet();
+                if (m.startsWith("Could not load multimodel") || m.startsWith("Could not load material model")) MODEL.incrementAndGet();
+                return Result.NEUTRAL;
+            }
+        });
+        ctx.updateLoggers();
+    }
+
+    @SubscribeEvent
+    public void tick(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        try {
+            if (!started) {
+                if (mc.currentScreen instanceof GuiMainMenu && ++menu > 40) {
+                    started = true;
+                    WorldSettings s = new WorldSettings(11L, GameType.CREATIVE, false, false, WorldType.FLAT);
+                    s.enableCommands();
+                    mc.launchIntegratedServer("pf11_" + System.currentTimeMillis(), "pf11", s);
+                }
+                return;
+            }
+            if (mc.player == null || mc.world == null) return;
+            t++;
+            if (t == 100) haveSwitch = Check11.sw("conduitPlacement", false);
+            if (t >= 110 && t < 310 && t % 10 == 0) place(mc, (t - 110) / 10, 0);
+            if (t == 340) report(mc, "conduits OFF");
+            if (t == 345) { NULLTE.set(0); placed.clear(); Check11.sw("conduitPlacement", true); }
+            if (t >= 350 && t < 550 && t % 10 == 0) place(mc, (t - 350) / 10, 4);
+            if (t == 580) report(mc, "conduits ON (switch exists: " + haveSwitch + ")");
+            if (t == 600) { Check11.sw("tinkersModelPath", false); models("warm-up"); models("path OFF"); models("path OFF 2"); Check11.sw("tinkersModelPath", true); models("path ON"); models("path ON 2"); }
+            if (t == 610) jei();
+            if (t == 620) iePlace(mc);
+            if (t >= 625 && t <= 900) { mc.gameSettings.hideGUI = true; mc.gameSettings.thirdPersonView = 0; mc.player.setInvisible(true); mc.player.capabilities.isFlying = true; mc.player.setPositionAndRotation(home.getX() + 11.5, home.getY() + 11, home.getZ() - 1, 0, 52); }
+            if (t == 760) { ie(mc, "before F3+A"); shot(mc, "ie-before.png"); }
+            if (t == 770) mc.displayGuiScreen(new net.minecraft.client.gui.GuiIngameMenu());
+            if (t == 775) { long a = System.nanoTime(); mc.refreshResources(); LOG.info("F3+A took {} ms", (System.nanoTime() - a) / 1000000); mc.displayGuiScreen(null); }
+            if (t == 890) { ie(mc, "after F3+A"); shot(mc, "ie-after.png"); }
+            if (t == 905) { LOG.info("CLIENT CHECKS DONE"); mc.shutdown(); }
+        } catch (Throwable x) { LOG.error("client check", x); mc.shutdown(); }
+    }
+
+    void place(Minecraft mc, int i, int row) {
+        BlockPos p = mc.player.getPosition().add(2 + i % 10, 3, 3 + row + i / 10);
+        placed.add(p.up());
+        mc.getIntegratedServer().addScheduledTask(() -> {
+            EntityPlayerMP pl = mc.getIntegratedServer().getPlayerList().getPlayers().get(0);
+            pl.world.setBlockState(p, Blocks.STONE.getDefaultState());
+            Item c = ForgeRegistries.ITEMS.getValue(new ResourceLocation("enderio", i / 2 % 2 == 0 ? "item_power_conduit" : "item_item_conduit"));
+            pl.setHeldItem(EnumHand.MAIN_HAND, new ItemStack(c, 8));
+            EnumActionResult r = c.onItemUse(pl, pl.world, p, EnumHand.MAIN_HAND, EnumFacing.UP, .5f, 1, .5f);
+            if (r != EnumActionResult.SUCCESS) LOG.info("place {} {}", c.getRegistryName(), r);
+        });
+    }
+
+    void report(Minecraft mc, String what) {
+        int ok = 0, same = 0; WorldServer sw = mc.getIntegratedServer().getWorld(0);
+        for (BlockPos p : placed) {
+            TileEntity c = mc.world.getTileEntity(p), s = sw.getTileEntity(p);
+            String x = conduits(c), y = conduits(s);
+            if (!x.isEmpty() && !x.equals("[]")) ok++;
+            if (x.equals(y) && !x.isEmpty()) same++; else LOG.info("differs {} client {} server {}", p, x, y);
+        }
+        LOG.info("sample {}", conduits(sw.getTileEntity(placed.get(1))));
+        LOG.info("{}: placed {}, right on client {}, same connections {}, null tile entity errors {}", what, placed.size(), ok, same, NULLTE.get());
+    }
+
+    static String conduits(TileEntity t) {
+        if (t == null) return "";
+        try {
+            List<String> l = new ArrayList<>();
+            for (Object c : (java.util.Collection<?>) t.getClass().getMethod("getConduits").invoke(t))
+                l.add(c.getClass().getSimpleName() + new java.util.TreeSet<>((Set<?>) c.getClass().getMethod("getConduitConnections").invoke(c)) + new java.util.TreeSet<>((Set<?>) c.getClass().getMethod("getExternalConnections").invoke(c)));
+            return l.toString();
+        } catch (Throwable e) { return "?" + e; }
+    }
+
+    void models(String what) throws Exception {
+        Class<?> pc = Class.forName("org.embeddedt.vintagefix.dynamicresources.model.DynamicBakedModelProvider");
+        Object p = pc.getField("instance").get(null);
+        Method inv = pc.getMethod("invalidateThrough", ModelResourceLocation.class), get = pc.getMethod("getObject", ModelResourceLocation.class);
+        Object missing = pc.getField("missingModel").get(null);
+        Set<?> all = (Set<?>) Class.forName("org.embeddedt.vintagefix.dynamicresources.model.ModelLocationInformation").getField("allItemVariants").get(null);
+        List<ModelResourceLocation> l = new ArrayList<>();
+        for (Object o : new ArrayList<>(all)) { String s = ((ResourceLocation) o).getPath(); if (s.endsWith(".tcon") || s.endsWith(".tmat") || s.endsWith(".conarm")) l.add((ModelResourceLocation) o); }
+        l.sort(Comparator.comparing(Object::toString));
+        MODEL.set(0); long sum = 0, max = 0; String worst = ""; int miss = 0, big = 0; Map<String, Integer> kinds = new TreeMap<>(); long hash = 0;
+        for (ModelResourceLocation m : l) {
+            inv.invoke(p, m);
+            long a = System.nanoTime(); Object b = get.invoke(p, m); a = System.nanoTime() - a;
+            sum += a; if (a > max) { max = a; worst = m.toString(); } if (a > 5_000_000) big++;
+            if (b == null || b == missing) { miss++; LOG.info("missing {}", m); continue; }
+            kinds.merge(b.getClass().getSimpleName(), 1, Integer::sum);
+            IBakedModel bm = (IBakedModel) b;
+            hash = hash * 31 + bm.getParticleTexture().getIconName().hashCode() * 31 + bm.getQuads(null, null, 0).size();
+        }
+        LOG.info("MODELS {}: {} models, missing {}, errors {}, total {} ms, longest {} ms ({}), over 5 ms {}, kinds {}, hash {}", what, l.size(), miss, MODEL.get(), sum / 1000000, max / 1000 / 1000.0, worst, big, kinds, hash);
+    }
+
+    BlockPos home;
+    void iePlace(Minecraft mc) {
+        home = mc.player.getPosition().add(0, 0, 30);
+        BlockPos h = home;
+        mc.getIntegratedServer().addScheduledTask(() -> {
+            EntityPlayerMP pl = mc.getIntegratedServer().getPlayerList().getPlayers().get(0);
+            int n = 0;
+            for (Item it : ForgeRegistries.ITEMS) {
+                if (!it.getRegistryName().getNamespace().equals("immersiveengineering") || !(it instanceof net.minecraft.item.ItemBlock)) continue;
+                net.minecraft.util.NonNullList<ItemStack> subs = net.minecraft.util.NonNullList.create();
+                it.getSubItems(net.minecraft.creativetab.CreativeTabs.SEARCH, subs);
+                for (ItemStack sub : subs) { int m = sub.getMetadata();
+                    String nm = it.getRegistryName().getPath();
+                    if (!nm.matches("metal_device.*|wooden_device.*|metal_decoration2|wooden_decoration|connector|cloth_device|conveyor")) continue;
+                    BlockPos p = h.add(1 + (n % 11) * 2, -1, 1 + n / 11 * 2); n++;
+                    ItemStack st = sub.copy(); pl.setHeldItem(EnumHand.MAIN_HAND, st);
+                    pl.world.setBlockState(p, Blocks.STONE.getDefaultState());
+                    EnumActionResult r = it.onItemUse(pl, pl.world, p, EnumHand.MAIN_HAND, EnumFacing.UP, .5f, 1, .5f);
+                    LOG.info("IE {} {}@{} {} {} -> {}", n, nm, m, sub.getTagCompound(), r, pl.world.getBlockState(p.up()));
+                }
+            }
+            pl.setHeldItem(EnumHand.MAIN_HAND, ItemStack.EMPTY);
+        });
+    }
+
+    void ie(Minecraft mc, String what) throws Exception {
+        Class<?> c = Class.forName("blusunrize.immersiveengineering.client.models.IESmartObjModel");
+        int own = 0; for (java.lang.reflect.Method m : c.getDeclaredMethods()) if (m.getName().contains("packfixes$")) own++;
+        String missing = mc.getTextureMapBlocks().getMissingSprite().getIconName();
+        int models = 0, quads = 0, bad = 0, wrongUv = 0; long hash = 0;
+        List<String> badNames = new ArrayList<>();
+        for (Item it : ForgeRegistries.ITEMS) {
+            if (!it.getRegistryName().getNamespace().equals("immersiveengineering")) continue;
+            net.minecraft.util.NonNullList<ItemStack> subs = net.minecraft.util.NonNullList.create();
+            it.getSubItems(net.minecraft.creativetab.CreativeTabs.SEARCH, subs);
+            for (ItemStack st : subs) {
+                IBakedModel b = mc.getRenderItem().getItemModelWithOverrides(st, mc.world, mc.player);
+                if (!c.isInstance(b)) continue;
+                models++; int miss = 0;
+                List<net.minecraft.client.renderer.block.model.BakedQuad> q = b.getQuads(null, null, 0);
+                for (net.minecraft.client.renderer.block.model.BakedQuad x : q) { quads++; if (x.getSprite().getIconName().equals(missing)) miss++; hash = hash * 31 + x.getSprite().getIconName().hashCode(); }
+                if (miss > 0 || q.isEmpty()) { bad++; badNames.add(it.getRegistryName().getPath() + "@" + st.getMetadata() + ":" + miss + "/" + q.size()); }
+            }
+        }
+        LOG.info("IE {}: packfixes methods {}, OBJ item models {}, quads {}, models with missing texture or empty {} {}, hash {}", what, own, models, quads, bad, badNames, hash);
+    }
+
+    void shot(Minecraft mc, String n) {
+        LOG.info("shot {}", net.minecraft.util.ScreenShotHelper.saveScreenshot(mc.gameDir, n, mc.displayWidth, mc.displayHeight, mc.getFramebuffer()).getUnformattedText());
+    }
+
+    void jei() throws Exception {
+        Object rt = Class.forName("mezz.jei.Internal").getMethod("getRuntime").invoke(null);
+        if (rt == null) { LOG.info("JEI not started"); return; }
+        Object rr = rt.getClass().getMethod("getRecipeRegistry").invoke(rt);
+        for (Object c : (List<?>) rr.getClass().getMethod("getRecipeCategories").invoke(rr)) {
+            Class<?> ic = Class.forName("mezz.jei.api.recipe.IRecipeCategory"); String uid = (String) ic.getMethod("getUid").invoke(c);
+            if (uid.contains("kiln")) LOG.info("JEI {} recipes {}", uid, ((List<?>) rr.getClass().getMethod("getRecipeWrappers", ic).invoke(rr, c)).size());
+        }
+    }
+}
