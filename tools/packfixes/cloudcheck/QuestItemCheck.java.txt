@@ -1,0 +1,26 @@
+// Agent for a running test server: every FTB Quests item task against real and altered items, fix on and off.
+import net.minecraft.server.MinecraftServer;import net.minecraft.world.*;import net.minecraft.item.*;import net.minecraft.nbt.*;import net.minecraft.util.*;
+import net.minecraft.entity.player.*;import net.minecraft.server.management.*;import net.minecraft.inventory.*;import java.io.*;import java.util.*;
+import com.feed_the_beast.ftbquests.quest.*;import com.feed_the_beast.ftbquests.quest.task.*;
+public class T implements Runnable{
+ public void run(){final MinecraftServer s=net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance();
+  s.func_152344_a(new Runnable(){public void run(){PrintWriter o=null;try{o=new PrintWriter(new FileWriter("out.txt"));go(s,o);}catch(Throwable t){t.printStackTrace(o);}o.println("END");o.close();}});}
+ static void flag(boolean b)throws Exception{Class.forName("packfixes.PerfFixes").getField("questItemCheck").set(null,b);}
+ static void go(MinecraftServer s,PrintWriter o)throws Exception{
+  WorldServer w=s.func_71218_a(0);UUID U=UUID.fromString("00000000-0000-0000-0000-000000000000");
+  EntityPlayerMP p=new EntityPlayerMP(s,w,new com.mojang.authlib.GameProfile(U,"Tester"),new PlayerInteractionManager(w));
+  p.func_70020_e(CompressedStreamTools.func_74796_a(new FileInputStream("world/playerdata/"+U+".dat")));
+  List<ItemStack> inv=new ArrayList<ItemStack>();for(ItemStack i:p.field_71071_by.field_70462_a)if(!i.func_190926_b())inv.add(i);
+  for(ItemStack i:inv)o.println("  inv "+i.func_77977_a()+" x"+i.func_190916_E());
+  List<ItemTask> T=new ArrayList<ItemTask>();List<ItemTask> all=new ArrayList<ItemTask>();
+  for(Chapter c:ServerQuestFile.INSTANCE.chapters)for(Quest q:c.quests)for(Task t:q.tasks)if(t instanceof ItemTask){all.add((ItemTask)t);if(t.submitItemsOnInventoryChange())T.add((ItemTask)t);}
+  Map<String,Integer> modes=new TreeMap<String,Integer>();for(ItemTask t:all){String k=""+t.nbtMode;Integer n=modes.get(k);modes.put(k,n==null?1:n+1);}
+  o.println("item tasks "+all.size()+" on inventory change "+T.size()+" modes "+modes+" questdata "+ServerQuestFile.INSTANCE.getData(p));
+  // equality: every task x (inventory + every item wanted by any task + variants with tag/damage)
+  List<ItemStack> st=new ArrayList<ItemStack>(inv);for(ItemTask t:all)for(ItemStack i:t.items){st.add(i);ItemStack c=i.func_77946_l();c.func_77982_d(new NBTTagCompound());c.func_77978_p().func_74768_a("zz",1);st.add(c);}
+  long n=0,yes=0,diff=0;int step=Math.max(1,all.size()/400);
+  for(int a=0;a<all.size();a+=1){ItemTask t=all.get(a);for(int b=(a%step);b<st.size();b+=(b<inv.size()?1:step)){ItemStack i=st.get(b);flag(false);boolean x=t.test(i);flag(true);boolean y=t.test(i);n++;if(x)yes++;if(x!=y)diff++;}
+   for(ItemStack i:t.items){flag(false);boolean x=t.test(i);flag(true);boolean y=t.test(i);n++;if(x)yes++;if(x!=y)diff++;}}
+  o.println("compared "+n+" matches "+yes+" DIFFERENT "+diff);
+  for(int r=0;r<4;r++)for(int m=0;m<2;m++){flag(m==1);long a=System.nanoTime();for(int k=0;k<3;k++)for(ItemTask t:T)for(ItemStack i:inv)t.test(i);o.printf("fix=%b full pass %.2f ms%n",m==1,(System.nanoTime()-a)/3e6);}
+ }}

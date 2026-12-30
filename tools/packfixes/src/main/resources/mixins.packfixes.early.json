@@ -5,6 +5,12 @@
   "minVersion": "0.8.5",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "CraftingManagerCacheMixin"
+    "BackpackSyncMixin",
+    "CraftingManagerCacheMixin",
+    "DropsMixin",
+    "EntitySectionMixin",
+    "ItemCollisionsMixin",
+    "ExplosionBlocksMixin",
+    "RestingItemMixin"
   ]
 }
