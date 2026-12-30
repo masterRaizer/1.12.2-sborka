@@ -1,0 +1,101 @@
+package pfcheck;
+
+import net.minecraft.enchantment.*;
+import net.minecraft.item.*;
+import net.minecraft.item.crafting.FurnaceRecipes;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.*;
+import net.minecraftforge.fml.common.event.*;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import org.apache.logging.log4j.*;
+import java.lang.reflect.*;
+import java.util.*;
+
+/** Test only, never shipped. */
+@Mod(modid = "pfcheck", name = "pfcheck", version = "2", acceptableRemoteVersions = "*", dependencies = "after:*")
+public class Check11 {
+    static final Logger LOG = LogManager.getLogger("PFCHECK");
+
+    static boolean sw(String name, boolean v) {
+        try { Class.forName("packfixes.LogFixes").getField(name).setBoolean(null, v); return true; } catch (Throwable t) { return false; }
+    }
+
+    @Mod.EventHandler
+    public void init(FMLLoadCompleteEvent e) throws Exception {
+        if (e.getSide().isClient()) MinecraftForge.EVENT_BUS.register(Class.forName("pfcheck.Client11").newInstance());
+    }
+
+    @Mod.EventHandler
+    public void started(FMLServerStartedEvent e) {
+        try { kiln(); } catch (Throwable t) { LOG.error("kiln", t); }
+        try { machines(); } catch (Throwable t) { LOG.error("machines", t); }
+        try { aqua(); } catch (Throwable t) { LOG.error("aqua", t); }
+        LOG.info("SERVER CHECKS DONE");
+        if (Boolean.getBoolean("pf.stop")) FMLCommonHandler.instance().getMinecraftServerInstance().initiateShutdown();
+    }
+
+    void kiln() throws Exception {
+        Class<?> k = Class.forName("com.teammetallurgy.atum.blocks.machines.tileentity.TileEntityKiln");
+        Method no = k.getMethod("canKilnNotSmelt", ItemStack.class), res = k.getDeclaredMethod("getSmeltingResult", ItemStack.class);
+        res.setAccessible(true);
+        Object te = k.newInstance();
+        int all = 0, wrong = 0; List<String> lost = new ArrayList<>();
+        for (Map.Entry<ItemStack, ItemStack> s : FurnaceRecipes.instance().getSmeltingList().entrySet()) {
+            ItemStack in = s.getKey(), out = s.getValue();
+            if (in.isEmpty() || out.isEmpty() || (Boolean) no.invoke(null, in) || (Boolean) no.invoke(null, out)) continue;
+            all++;
+            ItemStack r = (ItemStack) res.invoke(te, new ItemStack(in.getItem(), 1, in.getMetadata() == 32767 ? 0 : in.getMetadata()));
+            if (r.isEmpty()) lost.add(in.getItem().getRegistryName() + "@" + in.getMetadata());
+            else if (r.getItem() != out.getItem()) { wrong++; LOG.info("KILN other output {} -> {} furnace {}", in.getItem().getRegistryName() + "@" + in.getMetadata(), r, out); }
+        }
+        Collections.sort(lost);
+        LOG.info("KILN bakeable {} without recipe {} other output {}: {}", all, lost.size(), wrong, lost);
+        // nothing that must not be baked became bakeable
+        int extra = 0;
+        for (Item i : ForgeRegistries.ITEMS) {
+            ItemStack st = new ItemStack(i);
+            if (st.isEmpty()) continue;
+            if (!((ItemStack) res.invoke(te, st)).isEmpty() && FurnaceRecipes.instance().getSmeltingResult(st).isEmpty()) extra++;
+        }
+        LOG.info("KILN bakes but furnace does not: {}", extra);
+    }
+
+    void machines() throws Exception {
+        Class<?> r = Class.forName("hellfirepvp.modularmachinery.common.crafting.RecipeRegistry");
+        Field f = null;
+        for (Field x : r.getDeclaredFields()) if (x.getName().equals("RECIPE_REGISTRY")) f = x;
+        if (f == null) { LOG.info("MM fields {}", Arrays.toString(r.getDeclaredFields())); return; }
+        f.setAccessible(true);
+        int n = 0, at = 0; Set<String> full = new TreeSet<>();
+        for (Object o : ((Map<?, ?>) f.get(null)).keySet()) if (o.toString().startsWith("minecraft:smelting_")) { n++; if (o.toString().matches(".*@[^_@]+:.*")) { at++; full.add(o.toString()); } }
+        LOG.info("MM furnace recipes {} of {} smelting, with full name {}", n, FurnaceRecipes.instance().getSmeltingList().size(), at);
+        for (String s : full) LOG.info("MM {}", s);
+    }
+
+    void aqua() {
+        String[] names = {"appealing", "magnetic", "long_cast", "short_cast", "double_hook", "barbed_hook", "heavy_line"};
+        String[] rods = {"wooden_fishing_rod", "iron_fishing_rod", "gold_fishing_rod", "diamond_fishing_rod", "fishing_rod"};
+        Map<String, Integer> got = new TreeMap<>();
+        for (String n : rods) {
+            Item rod = ForgeRegistries.ITEMS.getValue(new ResourceLocation("aquaculture", n));
+            if (rod == null) { LOG.info("AQUA no item {}", n); continue; }
+            Random rnd = new Random(5);
+            for (int i = 0; i < 3000; i++)
+                for (EnchantmentData d : EnchantmentHelper.buildEnchantmentList(rnd, new ItemStack(rod), 5 + rnd.nextInt(40), false))
+                    got.merge(d.enchantment.getRegistryName().toString(), 1, Integer::sum);
+        }
+        for (String n : names) {
+            Enchantment en = ForgeRegistries.ENCHANTMENTS.getValue(new ResourceLocation("aquaculture", n));
+            if (en == null) { LOG.info("AQUA {} NOT REGISTERED", n); continue; }
+            Item rod = ForgeRegistries.ITEMS.getValue(new ResourceLocation("aquaculture", "diamond_fishing_rod"));
+            ItemStack st = new ItemStack(rod == null ? net.minecraft.init.Items.FISHING_ROD : rod);
+            st.addEnchantment(en, en.getMaxLevel());
+            st = new ItemStack(st.serializeNBT());
+            ItemStack book = ItemEnchantedBook.getEnchantedItemStack(new EnchantmentData(en, 1));
+            LOG.info("AQUA {} id {} name '{}' max {} on rod after save {} book {} table hits {}", n, Enchantment.getEnchantmentID(en),
+                    en.getTranslatedName(1), en.getMaxLevel(), EnchantmentHelper.getEnchantmentLevel(en, st), !EnchantmentHelper.getEnchantments(book).isEmpty(), got.get("aquaculture:" + n));
+        }
+        LOG.info("AQUA all table hits {}", got);
+    }
+}

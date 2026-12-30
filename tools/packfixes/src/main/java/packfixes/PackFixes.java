@@ -4,6 +4,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent;
@@ -15,7 +16,7 @@ import org.apache.logging.log4j.Logger;
  * Small fixes for the 1.12.2 pack. Every fix can be turned off in config/packfixes.cfg.
  * Works on client and server; either side may run without it.
  */
-@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.10",
+@Mod(modid = "packfixes", name = "Pack Fixes", version = "0.8.11",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]",
         // block models and the assets folder repair these mods, so packfixes has to load after them
         dependencies = "after:tinkers_reforged;after:dynamictrees;after:dynamictreesbop;"
@@ -23,6 +24,7 @@ import org.apache.logging.log4j.Logger;
 public class PackFixes {
 
     static final Logger LOG = LogManager.getLogger("packfixes");
+    private static boolean simpleHammersModels;
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -139,6 +141,34 @@ public class PackFixes {
         boolean reforgedBlocks = cfg.getBoolean("tinkersReforgedBlockModels", "fixes", true,
                 "Client: the kovar, lavium and qivium blocks of Tinkers' Reforged get their real textures. "
                         + "Without it they are purple-black, because the mod's own blockstate files are broken.");
+        simpleHammersModels = cfg.getBoolean("simpleHammersModels", "fixes", true,
+                "Client: gives the hammers of Simple Hammers their models again. The mod registers models and items in a "
+                        + "random order, so on some launches the hammers are purple-black.");
+        LootFix.enabled = cfg.getBoolean("lootNoOverfill", "fixes", true,
+                "Server: loot chests keep all of their loot. Vanilla splits big stacks into more pieces than the chest has "
+                        + "free slots and throws the rest away (\"Tried to over-fill a container\" in the log). "
+                        + "Loot tables and chances are unchanged.");
+        ChatLimit.enabled = cfg.getBoolean("longChatNoDisconnect", "fixes", true,
+                "Server: a chat message that does not fit into a packet (for example /ct nbt on a full backpack) is "
+                        + "shortened. Without it the player is disconnected with \"String too big\".");
+        FoliaathFix.enabled = cfg.getBoolean("babyFoliaathClientFood", "fixes", true,
+                "Client: the baby foliaath of Mowzie's Mobs no longer fails to appear on the client (its constructor reads "
+                        + "loot tables, which only the server has).");
+        LogFixes.conduitPlacement = cfg.getBoolean("conduitPlacement", "fixes", true,
+                "Server: a placed Ender IO conduit is sent to the players before its contents. Without it the first contents "
+                        + "are lost (\"invalid update packet for null tile entity\" in the client log).");
+        LogFixes.tinkersModelPath = cfg.getBoolean("tinkersModelPath", "fixes", true,
+                "Client: VintageFix no longer looks for Tinkers and Construct's Armory models in a place where they never are "
+                        + "(\"Could not load multimodel\" in the log although the tool is drawn correctly).");
+        LogFixes.kilnRecipes = cfg.getBoolean("kilnRecipesRepeatedNames", "fixes", true,
+                "Client and server: Atum's kiln also bakes items whose name is the same in two mods (leaves of Forestry and "
+                        + "Extra Trees). Atum gave a recipe to only one of them.");
+        LogFixes.machineFurnaceRecipes = cfg.getBoolean("machineFurnaceRepeatedNames", "fixes", true,
+                "Client and server: machines of Modular Machinery that smelt like a furnace also smelt items whose name is the "
+                        + "same in two mods.");
+        LogFixes.arsenalMaterials = cfg.getBoolean("arsenalMaterials", "fixes", true,
+                "Client and server: Tinkers' Arsenal no longer reports materials of other mods as missing in its config. "
+                        + "The materials themselves were never affected.");
         if (cfg.hasChanged()) cfg.save();
 
         if (dtRings && event.getSide().isClient() && Loader.isModLoaded("dynamictrees")) {
@@ -170,6 +200,18 @@ public class PackFixes {
         if (axes && Loader.isModLoaded("treechopper")) {
             MinecraftForge.EVENT_BUS.register(new AxeSpeedFix());
             LOG.info("Vanilla axe speed fix enabled");
+        }
+    }
+
+    @Mod.EventHandler
+    public void init(FMLInitializationEvent event) {
+        if (simpleHammersModels && event.getSide().isClient() && Loader.isModLoaded("simple_hammers")) {
+            try {
+                // by name, so the server never loads client-only classes
+                Class.forName("packfixes.SimpleHammersFix").getDeclaredMethod("apply").invoke(null);
+            } catch (Throwable t) {
+                LOG.error("Simple Hammers model fix failed to start", t);
+            }
         }
     }
 

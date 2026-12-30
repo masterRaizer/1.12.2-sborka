@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
  */
 public final class RecipeCache {
     private static final int SIZE = 32;
+    private static volatile boolean index = Stalls.recipeIndex;
 
     public static volatile boolean enabled = true;
     /** Recipes may still change until the game has loaded. */
@@ -23,6 +24,17 @@ public final class RecipeCache {
 
     static void gameLoaded() {
         loaded = true;
+    }
+
+    /** Builds the recipe index before the first crafting. */
+    static void prepare() {
+        if (!enabled || !loaded || !index) return;
+        try {
+            RecipeIndex.get();
+        } catch (Throwable t) {
+            index = false;
+            PackFixes.LOG.warn("craftingRecipeIndex switched itself off", t);
+        }
     }
 
     public static Iterator<?> recipes(InventoryCrafting grid, Iterator<?> all) {
@@ -36,6 +48,14 @@ public final class RecipeCache {
             searches.addFirst(search);
             PerfFixes.working("craftingRecipeCache");
             return Iterators.concat(Collections.singleton(search.last).iterator(), all);
+        }
+        if (index) {
+            try {
+                all = RecipeIndex.get().candidates(grid);
+            } catch (Throwable t) {
+                index = false;
+                PackFixes.LOG.error("craftingRecipeIndex is off, all recipes are walked through as before", t);
+            }
         }
         Search search = new Search(grid, all);
         searches.addFirst(search);

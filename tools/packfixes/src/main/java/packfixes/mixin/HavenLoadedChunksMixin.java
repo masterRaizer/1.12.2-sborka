@@ -22,7 +22,7 @@ public abstract class HavenLoadedChunksMixin {
     @Redirect(method = "onEntitySpawning", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/WorldServer;func_72964_e(II)Lnet/minecraft/world/chunk/Chunk;"))
     private static Chunk packfixes$loadedChunk(WorldServer world, int x, int z) {
-        if (!PerfFixes.havenLoadedChunks) return world.getChunkFromChunkCoords(x, z);
+        if (!PerfFixes.havenLoadedChunks) return world.getChunk(x, z);
         PerfFixes.working("havenLoadedChunks");
         return world.getChunkProvider().getLoadedChunk(x, z);
     }
