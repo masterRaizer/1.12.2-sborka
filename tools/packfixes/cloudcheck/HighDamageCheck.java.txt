@@ -1,0 +1,50 @@
+package hw;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraft.item.*; import net.minecraft.nbt.*; import net.minecraft.init.*; import net.minecraft.util.math.BlockPos; import net.minecraft.world.WorldServer;
+import slimeknights.tconstruct.library.utils.ToolHelper;
+import java.nio.file.*;
+@Mod(modid="hammerwear", name="hw", version="1", acceptableRemoteVersions="*")
+public class HighDamageCheck {
+  static void p(String s){ System.out.println("[HW] "+s); }
+  static String d(ItemStack s){ return s.func_190926_b()?"ПУСТО":s.func_77977_a()+" x"+s.func_190916_E()+" износ "+s.func_77952_i(); }
+  @Mod.EventHandler public void go(FMLServerStartedEvent e) throws Exception {
+    try { run(); } catch (Throwable t) { t.printStackTrace(); p("ОШИБКА "+t); }
+    p("КОНЕЦ");
+  }
+  void run() throws Exception {
+    WorldServer w = FMLCommonHandler.instance().getMinecraftServerInstance().func_71218_a(0);
+    String cmd = new String(Files.readAllBytes(Paths.get("hammer-give-command.txt")), "UTF-8").trim();
+    NBTTagCompound tag = JsonToNBT.func_180713_a(cmd.substring(cmd.indexOf('{')));
+    Item hammer = Item.func_111206_d("tconstruct:hammer");
+    FakePlayer pl = new FakePlayer(w, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "digger"));
+    pl.field_71135_a = new net.minecraft.network.NetHandlerPlayServer(FMLCommonHandler.instance().getMinecraftServerInstance(), new net.minecraft.network.NetworkManager(net.minecraft.network.EnumPacketDirection.SERVERBOUND), pl) { public void func_147359_a(net.minecraft.network.Packet<?> p) {} };
+    BlockPos pos = w.func_175694_M().func_177981_b(20);
+    pl.func_70107_b(pos.func_177958_n()+0.5, pos.func_177956_o()-1.6, pos.func_177952_p()+2.5);
+    for (int start : new int[]{0, 43546, 65500, 177300}) {
+      ItemStack h = new ItemStack(hammer, 1, start); h.func_77982_d(tag.func_74737_b());
+      pl.field_71071_by.func_174888_l(); pl.field_71071_by.field_70461_c = 2; pl.field_71071_by.func_70299_a(2, h);
+      int broken = 0, lost = -1;
+      for (int i = 0; i < 400; i++) {
+        w.func_175656_a(pos, Blocks.field_150348_b.func_176223_P());
+        if (pl.field_71134_c.func_180237_b(pos)) broken++;
+        if (lost < 0 && pl.func_184614_ca().func_190926_b()) { lost = i; pl.field_71071_by.func_70441_a(new ItemStack(Blocks.field_150348_b)); break; }
+      }
+      p("копание: износ "+start+" -> слот 2: "+d(pl.field_71071_by.func_70301_a(2))+", сломано "+broken+(lost>=0?", ПРОПАЛ на блоке "+lost:", цел")+", сломан="+ToolHelper.isBroken(pl.field_71071_by.func_70301_a(2)));
+    }
+    for (int dmg : new int[]{100, 43546, 65535, 65536, 120000}) {
+      ItemStack h = new ItemStack(hammer, 1, dmg); h.func_77982_d(tag.func_74737_b());
+      NBTTagCompound n = h.func_77955_b(new NBTTagCompound());
+      ItemStack r = new ItemStack(n);
+      p("сохранение: "+dmg+" -> "+d(r)+", метка цела="+tag.equals(r.func_77978_p())+", лишний ключ="+n.func_74764_b("PackfixesDamage"));
+      n.func_74777_a("Damage", (short)5); p("  чужая правка Damage=5 -> "+d(new ItemStack(n)));
+    }
+    ItemStack z = new ItemStack(hammer, 1, 70000); z.func_190920_e(0);
+    p("пустые: count 0 = "+z.func_190926_b()+", EMPTY = "+ItemStack.field_190927_a.func_190926_b()+", воздух = "+new ItemStack(Item.func_150898_a(Blocks.field_150350_a),1,70000).func_190926_b());
+    ItemStack full = new ItemStack(hammer, 1, 177352); full.func_77982_d(tag.func_74737_b());
+    for (int i=0;i<200 && !ToolHelper.isBroken(full);i++) ToolHelper.damageTool(full, 1, pl);
+    p("конец прочности: "+d(full)+", сломан="+ToolHelper.isBroken(full)); ToolHelper.repairTool(full, 100000); p("починка 100000: "+d(full)+", сломан="+ToolHelper.isBroken(full));
+  }
+}
